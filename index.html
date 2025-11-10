@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Savings Tracker</h1>
+        <nav class="site-nav">
+            <a href="index.html" aria-current="page">Overview</a>
+            <a href="manage.html">Manage</a>
+            <a href="export.html">Export</a>
+        </nav>
+    </header>
+
+    <main class="content">
+        <section class="hero">
+            <h2>Track and grow your savings confidently</h2>
+            <p>Monitor your savings portfolio, visualize growth, and keep everything organised in one place.</p>
+        </section>
+
+        <section class="table-section" aria-labelledby="savings-table-heading">
+            <div class="section-header">
+                <h2 id="savings-table-heading">Family Summary</h2>
+                <div class="table-actions">
+                    <button id="refresh-table" type="button" class="secondary-btn">Refresh</button>
+                </div>
+            </div>
+            <div class="responsive-table">
+                <table id="savings-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Total Investment (Active)</th>
+                            <th scope="col">Current FY Interest</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="empty-row">
+                            <td colspan="4">No people to show.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
+    </footer>
+
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/dataStore.js"></script>
+    <script src="scripts/interestFY.js"></script>
+    <script src="scripts/index.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Person Details • Savings Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Savings Tracker</h1>
+        <nav class="site-nav">
+            <a href="index.html">Overview</a>
+            <a href="manage.html">Manage</a>
+            <a href="export.html">Export</a>
+        </nav>
+    </header>
+
+    <main class="content">
+        <section class="table-section" aria-labelledby="person-heading">
+            <div class="section-header">
+                <h2 id="person-heading">Name Details</h2>
+                <div class="table-actions">
+                    <a class="link-button" href="index.html">Back to Overview</a>
+                    <label>
+                        <span>Financial Year</span>
+                        <select id="fy-select"></select>
+                    </label>
+                </div>
+            </div>
+            <div class="responsive-table">
+                <table id="person-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">S.No</th>
+                            <th scope="col">Saving Type</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Interest amount</th>
+                            <th scope="col">Maturity Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="empty-row">
+                            <td colspan="5">No savings for this person.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="2">Total Investment (Active)</th>
+                            <td id="person-total-active">0</td>
+                            <td colspan="2">Next Maturity: <span id="person-next-maturity">—</span></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="responsive-table" aria-live="polite" style="margin-top: 1rem;">
+                <table id="fy-events-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Saving Type</th>
+                            <th scope="col">Interest Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="empty-row">
+                            <td colspan="3">No interest events for this selection.</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="2">Total Interest</th>
+                            <td id="fy-total">0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="charts-grid" style="margin-top: 1rem;">
+                <article class="chart-card">
+                    <header>
+                        <h3>Amount by Saving Type</h3>
+                    </header>
+                    <canvas id="type-chart" height="320"></canvas>
+                </article>
+                <article class="chart-card">
+                    <header>
+                        <h3>Maturity Timeline</h3>
+                    </header>
+                    <canvas id="timeline-chart" height="320"></canvas>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
+    </footer>
+
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/dataStore.js"></script>
+    <script src="scripts/interestFY.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-Mx+1BuoVpCu6e7v8boqGBUbr/2oBG6DpCf1RsfQp6G3o+TxuiVZtIvE2bbcolm7l" crossorigin="anonymous"></script>
+    <script src="scripts/graphUtils.js"></script>
+    <script src="scripts/person.js"></script>
+</body>
+</html>
+
+
