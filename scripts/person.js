@@ -13,6 +13,12 @@ const fyTotalCell = document.getElementById("fy-total");
 let typeChart;
 let timelineChart;
 
+// Table sorting
+let savingsSort = {col: 0, dir: 1};
+let fySort = {col: 0, dir: 1};
+const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType", "maturityDate", "status"];
+const FY_COLS = ["date", "savingType", "interestType", "interest"];
+
 function getQueryPerson() {
     const params = new URLSearchParams(window.location.search);
     const person = params.get("person") || "";
@@ -36,23 +42,63 @@ function refreshFyOptions(events, preserveSelection = true) {
 function renderSavings() {
     const person = getQueryPerson();
     if (heading) heading.textContent = person ? `Name Details • ${person}` : "Name Details";
-
     const savings = sortSavingsByMaturity(getSavingsByPerson(person));
     tableBody.innerHTML = "";
-
+    const today = new Date().toISOString().slice(0,10);
     if (!savings || savings.length === 0) {
-        tableBody.innerHTML = '<tr class="empty-row"><td colspan="5">No savings for this person.</td></tr>';
+        tableBody.innerHTML = '<tr class="empty-row"><td colspan="7">No savings for this person.</td></tr>';
     } else {
-        const rows = savings.map((s, index) => {
+        let augmented = savings.map((s, idx) => {
+            return {
+                ...s, __ix: idx,
+                status: (s.maturityDate && s.maturityDate >= today) ? 'Active' : 'Inactive'
+            }
+        });
+        // Sort
+        const colKey = SAVINGS_COLS[savingsSort.col];
+        if (colKey && colKey !== "sno") {
+            augmented.sort((a,b) => {
+                let av, bv;
+                if (colKey=="amount" || colKey=="interest") { av=Number(a[colKey]||0); bv=Number(b[colKey]||0); }
+                else if (colKey=="maturityDate") { av=a[colKey]||""; bv=b[colKey]||""; }
+                else if (colKey=="status") { av=a.status; bv=b.status; }
+                else av=(a[colKey]||"");
+                bv=(b[colKey]||"");
+                if (typeof av === "number") return (av-bv)*savingsSort.dir;
+                return av.localeCompare(bv)*savingsSort.dir;
+            });
+        }
+        // Render
+        const rows = augmented.map((s, index) => {
+            const status = s.status === 'Active'
+                ? '<span class="status-active">Active</span>'
+                : '<span class="status-inactive">Inactive</span>';
             return `<tr>
                 <td>${index + 1}</td>
-                <td>${s.savingType || "-"}</td>
+                <td>${s.savingType || '-'}</td>
                 <td>${formatCurrency(s.amount)}</td>
                 <td>${formatCurrency(s.interest)}</td>
+                <td>${s.interestType || '-'}</td>
                 <td>${formatDate(s.maturityDate)}</td>
+                <td>${status}</td>
             </tr>`;
         }).join("");
         tableBody.insertAdjacentHTML("beforeend", rows);
+    }
+    // Header click
+    const theadRow = tableBody.parentElement.querySelector("thead tr");
+    if (theadRow) {
+        theadRow.querySelectorAll('th.sortable').forEach((th, ix) => {
+            th.onclick = function() {
+                if (savingsSort.col === ix) savingsSort.dir *= -1;
+                else { savingsSort.col = ix; savingsSort.dir = 1; }
+                theadRow.querySelectorAll('th').forEach(t=>t.classList.remove('sort-asc','sort-desc'));
+                th.classList.add(savingsSort.dir===1?'sort-asc':'sort-desc');
+                renderSavings();
+            };
+            th.classList.remove('sort-asc','sort-desc');
+            if (ix === savingsSort.col) th.classList.add(savingsSort.dir===1?'sort-asc':'sort-desc');
+        });
     }
 
     const active = getActiveSavingsByPerson(person);
@@ -76,131 +122,63 @@ function renderFyEvents(options = { rebuildOptions: false }) {
     }
 
     const selected = fySelect?.value || "__all__";
+    // Update FY subtitle
+    const fyTitle = document.getElementById("fy-events-title");
+    if (fyTitle) {
+        if (selected === "__all__") fyTitle.textContent = "All Years Interest - Savings";
+        else fyTitle.textContent = `${selected} Savings`;
+    }
     const filtered = selected === "__all__"
         ? allEvents
         : allEvents.filter((ev) => FY.getFyBoundsForDate(ev.date).label === selected);
 
     fyTableBody.innerHTML = "";
     if (!filtered || filtered.length === 0) {
-        fyTableBody.innerHTML = '<tr class="empty-row"><td colspan="3">No interest events for this selection.</td></tr>';
+        fyTableBody.innerHTML = '<tr class="empty-row"><td colspan="4">No interest events for this selection.</td></tr>';
         fyTotalCell.textContent = formatCurrency(0);
         return;
     }
 
-    const rows = filtered.map((ev) => {
-        return `<tr><td>${formatDate(ev.date)}</td><td>${ev.savingType || "-"}</td><td>${formatCurrency(ev.amount)}</td></tr>`;
-    }).join("");
+    let augmented = filtered.map((ev, idx) => {
+        const saving = personSavings.find(s=>s.id===ev.savingId);
+        return {
+            ...ev,
+            __ix: idx,
+            savingType: ev.savingType || '-',
+            interestType: saving && saving.interestType || '-',
+            displayDate: formatDate(ev.date),
+            displayAmount: formatCurrency(ev.amount),
+        };
+    });
+    const colKey = FY_COLS[fySort.col];
+    if (colKey && colKey!=="date") {
+        augmented.sort((a,b) => {
+            let av = a[colKey]||''; let bv = b[colKey]||'';
+            if (colKey==='interest') { av=Number(av||0); bv=Number(bv||0); }
+            return (typeof av==='number' ? (av-bv)*fySort.dir : av.localeCompare(bv)*fySort.dir);
+        });
+    }
+    const rows = augmented.map(ev=>
+        `<tr><td>${ev.displayDate}</td><td>${ev.savingType}</td><td>${ev.interestType}</td><td>${ev.displayAmount}</td></tr>`
+    ).join("");
     fyTableBody.insertAdjacentHTML("beforeend", rows);
+    // Header click
+    const theadRow = fyTableBody.parentElement.querySelector("thead tr");
+    if (theadRow) {
+        theadRow.querySelectorAll('th.sortable').forEach((th, ix) => {
+            th.onclick = function() {
+                if (fySort.col === ix) fySort.dir *= -1;
+                else { fySort.col = ix; fySort.dir = 1; }
+                theadRow.querySelectorAll('th').forEach(t=>t.classList.remove('sort-asc','sort-desc'));
+                th.classList.add(fySort.dir===1?'sort-asc':'sort-desc');
+                renderFyEvents();
+            };
+            th.classList.remove('sort-asc','sort-desc');
+            if (ix === fySort.col) th.classList.add(fySort.dir===1?'sort-asc':'sort-desc');
+        });
+    }
     const total = filtered.reduce((s, ev) => s + Number(ev.amount || 0), 0);
     fyTotalCell.textContent = formatCurrency(total);
-}
-
-function renderCharts() {
-    const person = getQueryPerson();
-    const savings = getSavingsByPerson(person);
-
-    // Doughnut: amount by type
-    const typeCanvas = document.getElementById("type-chart");
-    if (typeCanvas && window.Chart) {
-        const ctx = typeCanvas.getContext("2d");
-        const grouped = groupByType(savings);
-        const { guessColorPalette } = window.GraphUtils;
-        const palette = guessColorPalette(grouped.labels.length);
-        const data = {
-            labels: grouped.labels.length > 0 ? grouped.labels : ["No data yet"],
-            datasets: [
-                {
-                    label: "Amount by Type",
-                    data: grouped.values.length > 0 ? grouped.values : [1],
-                    backgroundColor: palette.background,
-                    borderColor: palette.border,
-                    borderWidth: 1,
-                },
-            ],
-        };
-        if (typeChart) {
-            typeChart.data = data;
-            typeChart.update();
-        } else {
-            typeChart = new Chart(ctx, {
-                type: "doughnut",
-                data,
-                options: {
-                    responsive: true,
-                    plugins: {
-                        tooltip: {
-                            callbacks: {
-                                label(context) {
-                                    const label = context.label || "";
-                                    const value = formatCurrency(context.raw);
-                                    return `${label}: ${value}`;
-                                },
-                            },
-                        },
-                        legend: { position: "bottom" },
-                    },
-                },
-            });
-        }
-    }
-
-    // Line: maturity timeline
-    const timelineCanvas = document.getElementById("timeline-chart");
-    if (timelineCanvas && window.Chart) {
-        const ctx = timelineCanvas.getContext("2d");
-        const sorted = savings.slice().sort((a, b) => new Date(a.maturityDate || 0) - new Date(b.maturityDate || 0));
-        const labels = sorted.length > 0 ? sorted.map((s) => formatDate(s.maturityDate)) : ["No data yet"];
-        const values = sorted.length > 0 ? sorted.map((s) => Number(s.amount || 0)) : [0];
-        const data = {
-            labels,
-            datasets: [
-                {
-                    label: "Amount Maturity Timeline",
-                    data: values,
-                    borderColor: "#2563eb",
-                    backgroundColor: "rgba(37, 99, 235, 0.35)",
-                    tension: 0.3,
-                    fill: true,
-                    pointRadius: 5,
-                    pointHoverRadius: 7,
-                },
-            ],
-        };
-        const options = {
-            responsive: true,
-            scales: {
-                y: {
-                    ticks: {
-                        callback: (value) => formatCurrency(value),
-                    },
-                },
-            },
-            plugins: {
-                tooltip: {
-                    callbacks: {
-                        label(context) { return formatCurrency(context.parsed.y); },
-                    },
-                },
-                legend: { display: false },
-            },
-        };
-        if (timelineChart) {
-            timelineChart.data = data;
-            timelineChart.options = options;
-            timelineChart.update();
-        } else {
-            timelineChart = new Chart(ctx, { type: "line", data, options });
-        }
-    }
-}
-
-function groupByType(savings) {
-    const map = new Map();
-    savings.forEach((s) => {
-        const key = s.savingType || "Other";
-        map.set(key, (map.get(key) || 0) + Number(s.amount || 0));
-    });
-    return { labels: Array.from(map.keys()), values: Array.from(map.values()) };
 }
 
 fySelect?.addEventListener("change", () => {
@@ -211,13 +189,11 @@ fySelect?.addEventListener("change", () => {
 listenToStorageChanges(() => {
     renderSavings();
     renderFyEvents({ rebuildOptions: true });
-    renderCharts();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
     renderSavings();
     renderFyEvents({ rebuildOptions: true });
-    renderCharts();
     const yearEl = document.querySelector("#copyright-year");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 });

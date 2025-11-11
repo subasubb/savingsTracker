@@ -13,7 +13,10 @@
         <nav class="site-nav">
             <a href="index.html">Overview</a>
             <a href="manage.html" aria-current="page">Manage</a>
+            <a href="details.html">Savings Summary</a>
+            <a href="tax.html">Tax Calculator</a>
             <a href="export.html">Export</a>
+            <a href="sync.html">Sync Data</a>
         </nav>
     </header>
 
@@ -25,7 +28,12 @@
                 <div class="form-grid">
                     <label>
                         <span>Name</span>
-                        <input type="text" id="saving-person" name="person" placeholder="Enter name" autocomplete="off" required>
+                        <select id="saving-person" name="person" required>
+                            <option value="Abi">Abi</option>
+                            <option value="Banumathi">Banumathi</option>
+                            <option value="Subash">Subash</option>
+                            <option value="Subbaian">Subbaian</option>
+                        </select>
                     </label>
                     <label>
                         <span>Investment Date</span>
@@ -33,7 +41,10 @@
                     </label>
                     <label>
                         <span>Saving Type</span>
-                        <input type="text" id="saving-type" name="savingType" placeholder="e.g. Fixed Deposit" autocomplete="off" required>
+                        <select id="saving-type" name="savingType" required>
+                            <option value="TD">TD</option>
+                            <option value="SSC">SSC</option>
+                        </select>
                     </label>
                     <label>
                         <span>Amount</span>
@@ -42,6 +53,13 @@
                     <label>
                         <span>Interest amount</span>
                         <input type="number" id="saving-interest" name="interest" placeholder="e.g. 500" min="0" step="0.01" required>
+                    </label>
+                    <label>
+                        <span>Interest Type</span>
+                        <select id="saving-interest-type" name="interestType" required>
+                            <option value="Annually">Annually</option>
+                            <option value="Quarterly">Quarterly</option>
+                        </select>
                     </label>
                     <label>
                         <span>Maturity Date</span>
@@ -57,13 +75,19 @@
             <p class="form-feedback" role="status" aria-live="polite"></p>
         </section>
 
-        <section class="table-section" aria-labelledby="manage-table-heading">
+        <section class="table-section" aria-labelledby="manage-table-heading" style="margin-top:2.3em;">
             <div class="section-header">
                 <h2 id="manage-table-heading">Current Savings</h2>
                 <div class="table-actions">
                     <label>
                         <span>Name</span>
-                        <select id="person-filter"></select>
+                        <select id="person-filter">
+                            <option value="">All</option>
+                            <option value="Abi">Abi</option>
+                            <option value="Banumathi">Banumathi</option>
+                            <option value="Subash">Subash</option>
+                            <option value="Subbaian">Subbaian</option>
+                        </select>
                     </label>
                     <input type="search" id="search-input" placeholder="Search by type..." aria-label="Search savings by type">
                 </div>
@@ -73,16 +97,18 @@
                     <thead>
                         <tr>
                             <th scope="col">S.No</th>
+                            <th scope="col">Name</th>
                             <th scope="col">Saving Type</th>
                             <th scope="col">Amount</th>
-                            <th scope="col">Interest</th>
+                            <th scope="col">Interest amount</th>
+                            <th scope="col">Interest Type</th>
                             <th scope="col">Maturity Date</th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr class="empty-row">
-                            <td colspan="6">No savings yet. Use the form above to add a saving.</td>
+                            <td colspan="8">No savings match your filters. Try adding or adjusting your search.</td>
                         </tr>
                     </tbody>
                 </table>

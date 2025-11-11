@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Summary • Savings Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Savings Tracker</h1>
+        <nav class="site-nav">
+            <a href="index.html">Overview</a>
+            <a href="manage.html">Manage</a>
+            <a href="details.html" aria-current="page">Savings Summary</a>
+            <a href="tax.html">Tax Calculator</a>
+            <a href="export.html">Export</a>
+            <a href="sync.html">Sync Data</a>
+        </nav>
+    </header>
+    <main class="content">
+        <h2 style="margin-bottom: 2.2em;">Family Savings Summary</h2>
+        <div id="totals-summary" style="margin-bottom:2.8em;"></div>
+        <div id="summary-root">
+            <!-- Sections rendered by details.js -->
+        </div>
+    </main>
+    <footer class="site-footer">
+        <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
+    </footer>
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/dataStore.js"></script>
+    <script src="scripts/interestFY.js"></script>
+    <script src="scripts/details.js"></script>
+    <style>
+#summary-root section.table-section {
+  margin-top:2.3em;
+}
+</style>
+</body>
+</html>

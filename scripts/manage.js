@@ -11,60 +11,32 @@ const deleteButton = document.querySelector("#delete-btn");
 const personSelect = document.querySelector("#saving-person");
 const personFilter = document.querySelector("#person-filter");
 
+const PERSON_NAMES = ["Abi", "Banumathi", "Subash", "Subbaian"];
+const SAVING_TYPES = ["TD", "SSC"];
+
 let filterTerm = "";
 let filterPerson = ""; // empty means All
-
-function ensureNameFilterOptions() {
-    const people = getUniquePeople();
-    if (!personFilter) return;
-    const options = ['<option value="">All</option>', ...people.map((p) => `<option value="${p}">${p}</option>`)];
-    personFilter.innerHTML = options.join("");
-    // keep current selection if possible
-    if (filterPerson && people.includes(filterPerson)) {
-        personFilter.value = filterPerson;
-    } else {
-        personFilter.value = "";
-        filterPerson = "";
-    }
-}
+let manageSort = { col: 0, dir: 1 };
+const MANAGE_COLS = ['sno','person','savingType','amount','interest','interestType','maturityDate'];
 
 function buildFormData() {
     const id = form.querySelector("#saving-id").value;
-    const person = (form.querySelector("#saving-person")?.value || "").trim();
+    const person = PERSON_NAMES.includes(form.querySelector("#saving-person")?.value) ? form.querySelector("#saving-person").value : PERSON_NAMES[0];
     const investmentDate = form.querySelector("#saving-investment-date").value;
-    const savingType = form.querySelector("#saving-type").value.trim();
+    const savingType = SAVING_TYPES.includes(form.querySelector("#saving-type")?.value) ? form.querySelector("#saving-type").value : SAVING_TYPES[0];
     const amount = parseNumber(form.querySelector("#saving-amount").value);
     const interest = parseNumber(form.querySelector("#saving-interest").value);
+    const interestType = form.querySelector("#saving-interest-type").value;
     const maturityDate = form.querySelector("#saving-maturity").value;
 
-    if (!person) {
-        throw new Error("Person is required");
-    }
-    if (!investmentDate) {
-        throw new Error("Investment date is required");
-    }
-    if (!savingType) {
-        throw new Error("Saving type is required");
-    }
-    if (amount <= 0) {
-        throw new Error("Amount must be greater than zero");
-    }
-    if (interest < 0) {
-        throw new Error("Interest must be a positive number");
-    }
-    if (!maturityDate) {
-        throw new Error("Maturity date is required");
-    }
-
-    return {
-        id,
-        person,
-        investmentDate,
-        savingType,
-        amount,
-        interest,
-        maturityDate,
-    };
+    if (!person) throw new Error("Name is required");
+    if (!investmentDate) throw new Error("Investment date is required");
+    if (!savingType) throw new Error("Saving type is required");
+    if (amount <= 0) throw new Error("Amount must be greater than zero");
+    if (interest < 0) throw new Error("Interest amount must be a positive number");
+    if (!interestType) throw new Error("Interest Type is required");
+    if (!maturityDate) throw new Error("Maturity date is required");
+    return { id, person, investmentDate, savingType, amount, interest, interestType, maturityDate };
 }
 
 function renderTable() {
@@ -83,13 +55,45 @@ function renderTable() {
         return;
     }
 
-    const rows = visibleSavings
+    const theadEl = tableBody.parentElement.querySelector("thead tr");
+    if (theadEl && theadEl.children.length === 8) {
+        // Only re-init once
+        for (let i = 0; i < MANAGE_COLS.length; ++i) {
+            const th = theadEl.children[i+1]; // skip .sortable for S.No
+            if (th) {
+                th.classList.add('sortable');
+                th.dataset.sort = MANAGE_COLS[i];
+            }
+        }
+    }
+
+    // Sorting logic
+    let sorted = [...visibleSavings];
+    const sortField = MANAGE_COLS[manageSort.col];
+    if (sortField && sortField !== 'sno') {
+        sorted.sort((a,b) => {
+            let av = a[sortField] || '';
+            let bv = b[sortField] || '';
+            if (sortField==='amount' || sortField==='interest') {
+                av = Number(av); bv = Number(bv);
+                return (av-bv)*manageSort.dir;
+            } else if (sortField==='maturityDate') {
+                return (av.localeCompare(bv))*manageSort.dir;
+            } else {
+                return av.localeCompare(bv)*manageSort.dir;
+            }
+        });
+    }
+
+    const rows = sorted
         .map((saving, index) => {
             return `<tr data-id="${saving.id}">
                 <td>${index + 1}</td>
+                <td>${saving.person || '-'}</td>
                 <td>${saving.savingType}</td>
                 <td>${formatCurrency(saving.amount)}</td>
                 <td>${formatCurrency(saving.interest)}</td>
+                <td>${saving.interestType || '-'}</td>
                 <td>${formatDate(saving.maturityDate)}</td>
                 <td>
                     <button type="button" class="link-button edit" data-id="${saving.id}">Edit</button>
@@ -98,6 +102,20 @@ function renderTable() {
         })
         .join("");
     tableBody.insertAdjacentHTML("afterbegin", rows);
+
+    // Add event listener for sortable header clicks
+    const theadRow = tableBody.parentElement.querySelector('thead tr');
+    if (theadRow) {
+        for (const th of theadRow.querySelectorAll('th.sortable')) {
+            th.onclick = function() {
+                const ix = Array.from(MANAGE_COLS).indexOf(th.dataset.sort||'');
+                if (manageSort.col === ix) manageSort.dir *= -1; else { manageSort.col = ix; manageSort.dir = 1; }
+                for (const th2 of theadRow.querySelectorAll('th')) th2.classList.remove('sort-asc','sort-desc');
+                th.classList.add(manageSort.dir===1?'sort-asc':'sort-desc');
+                renderTable();
+            };
+        }
+    }
 }
 
 function populateForm(id) {
@@ -106,12 +124,13 @@ function populateForm(id) {
         showFeedback("Could not find that saving", true);
         return;
     }
-    if (personSelect) personSelect.value = saving.person;
+    if (personSelect) personSelect.value = PERSON_NAMES.includes(saving.person) ? saving.person : PERSON_NAMES[0];
     form.querySelector("#saving-id").value = saving.id;
     form.querySelector("#saving-investment-date").value = saving.investmentDate || (saving.createdAt ? saving.createdAt.slice(0,10) : "");
-    form.querySelector("#saving-type").value = saving.savingType;
+    form.querySelector("#saving-type").value = SAVING_TYPES.includes(saving.savingType) ? saving.savingType : SAVING_TYPES[0];
     form.querySelector("#saving-amount").value = saving.amount;
     form.querySelector("#saving-interest").value = saving.interest;
+    form.querySelector("#saving-interest-type").value = saving.interestType || "Annually";
     form.querySelector("#saving-maturity").value = saving.maturityDate;
     deleteButton.hidden = false;
     deleteButton.dataset.id = saving.id;
@@ -125,7 +144,9 @@ function clearForm(options = {}) {
     const today = new Date().toISOString().slice(0,10);
     const investEl = form.querySelector("#saving-investment-date");
     if (investEl && !investEl.value) investEl.value = today;
-    if (personSelect && personFilter) personSelect.value = personFilter.value || "";
+    if (personSelect) personSelect.value = PERSON_NAMES[0];
+    form.querySelector("#saving-type").value = SAVING_TYPES[0];
+    form.querySelector("#saving-interest-type").value = "Annually";
     deleteButton.hidden = true;
     deleteButton.dataset.id = "";
     if (!silent) {
@@ -152,6 +173,7 @@ form?.addEventListener("submit", (event) => {
                 savingType: data.savingType,
                 amount: data.amount,
                 interest: data.interest,
+                interestType: data.interestType,
                 maturityDate: data.maturityDate,
             });
             showFeedback("Saving updated successfully");
@@ -162,6 +184,7 @@ form?.addEventListener("submit", (event) => {
                 savingType: data.savingType,
                 amount: data.amount,
                 interest: data.interest,
+                interestType: data.interestType,
                 maturityDate: data.maturityDate,
             });
             showFeedback("Saving added successfully");
@@ -218,12 +241,10 @@ tableBody?.addEventListener("click", (event) => {
 });
 
 listenToStorageChanges(() => {
-    ensureNameFilterOptions();
     renderTable();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-    ensureNameFilterOptions();
     renderTable();
     clearForm({ silent: true });
     const yearEl = document.querySelector("#copyright-year");

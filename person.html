@@ -13,7 +13,10 @@
         <nav class="site-nav">
             <a href="index.html">Overview</a>
             <a href="manage.html">Manage</a>
+            <a href="details.html">Savings Summary</a>
+            <a href="tax.html">Tax Calculator</a>
             <a href="export.html">Export</a>
+            <a href="sync.html">Sync Data</a>
         </nav>
     </header>
 
@@ -29,20 +32,23 @@
                     </label>
                 </div>
             </div>
-            <div class="responsive-table">
+           
+            <div class="responsive-table" style="margin-top:2.0em;">
                 <table id="person-table">
                     <thead>
                         <tr>
-                            <th scope="col">S.No</th>
-                            <th scope="col">Saving Type</th>
-                            <th scope="col">Amount</th>
-                            <th scope="col">Interest amount</th>
-                            <th scope="col">Maturity Date</th>
+                            <th scope="col" class="sortable" data-sort="sno">S.No</th>
+                            <th scope="col" class="sortable" data-sort="savingType">Saving Type</th>
+                            <th scope="col" class="sortable" data-sort="amount">Amount</th>
+                            <th scope="col" class="sortable" data-sort="interest">Interest amount</th>
+                            <th scope="col" class="sortable" data-sort="interestType">Interest Type</th>
+                            <th scope="col" class="sortable" data-sort="maturityDate">Maturity Date</th>
+                            <th scope="col" class="sortable" data-sort="status">Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr class="empty-row">
-                            <td colspan="5">No savings for this person.</td>
+                            <td colspan="7">No savings for this person.</td>
                         </tr>
                     </tbody>
                     <tfoot>
@@ -54,14 +60,15 @@
                     </tfoot>
                 </table>
             </div>
-
-            <div class="responsive-table" aria-live="polite" style="margin-top: 1rem;">
+            <h3 id="fy-events-title" style="margin-top: 2.0em; margin-bottom: 0.4em"></h3>
+            <div class="responsive-table" aria-live="polite" style="margin-top:2.0em;">
                 <table id="fy-events-table">
                     <thead>
                         <tr>
-                            <th scope="col">Date</th>
-                            <th scope="col">Saving Type</th>
-                            <th scope="col">Interest Amount</th>
+                            <th scope="col" class="sortable" data-sort="date">Date</th>
+                            <th scope="col" class="sortable" data-sort="savingType">Saving Type</th>
+                            <th scope="col" class="sortable" data-sort="interestType">Interest Type</th>
+                            <th scope="col" class="sortable" data-sort="interest">Interest Amount</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -77,21 +84,6 @@
                     </tfoot>
                 </table>
             </div>
-
-            <div class="charts-grid" style="margin-top: 1rem;">
-                <article class="chart-card">
-                    <header>
-                        <h3>Amount by Saving Type</h3>
-                    </header>
-                    <canvas id="type-chart" height="320"></canvas>
-                </article>
-                <article class="chart-card">
-                    <header>
-                        <h3>Maturity Timeline</h3>
-                    </header>
-                    <canvas id="timeline-chart" height="320"></canvas>
-                </article>
-            </div>
         </section>
     </main>
 
@@ -102,8 +94,6 @@
     <script src="scripts/utils.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/interestFY.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" integrity="sha384-Mx+1BuoVpCu6e7v8boqGBUbr/2oBG6DpCf1RsfQp6G3o+TxuiVZtIvE2bbcolm7l" crossorigin="anonymous"></script>
-    <script src="scripts/graphUtils.js"></script>
     <script src="scripts/person.js"></script>
 </body>
 </html>
