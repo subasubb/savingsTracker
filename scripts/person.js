@@ -16,8 +16,10 @@ let fyInterestChart;
 // Table sorting
 let savingsSort = {col: 0, dir: 1};
 let fySort = {col: 0, dir: 1};
-const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType", "maturityDate", "status"];
-const FY_COLS = ["date", "savingType", "interestType", "interest"];
+const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType", "investmentDate", "maturityDate", "status"];
+const FY_COLS = ["date", "savingType", "interest"];
+// Set default to sort by investmentDate desc
+savingsSort = { col: SAVINGS_COLS.indexOf('investmentDate'), dir: -1 };
 
 function getQueryPerson() {
     const params = new URLSearchParams(window.location.search);
@@ -46,7 +48,7 @@ function renderSavings() {
     tableBody.innerHTML = "";
     const today = new Date().toISOString().slice(0,10);
     if (!savings || savings.length === 0) {
-        tableBody.innerHTML = '<tr class="empty-row"><td colspan="7">No savings for this person.</td></tr>';
+        tableBody.innerHTML = '<tr class="empty-row"><td colspan="8">No savings for this person.</td></tr>';
     } else {
         let augmented = savings.map((s, idx) => {
             return {
@@ -58,14 +60,17 @@ function renderSavings() {
         const colKey = SAVINGS_COLS[savingsSort.col];
         if (colKey && colKey !== "sno") {
             augmented.sort((a,b) => {
-                let av, bv;
-                if (colKey=="amount" || colKey=="interest") { av=Number(a[colKey]||0); bv=Number(b[colKey]||0); }
-                else if (colKey=="maturityDate") { av=a[colKey]||""; bv=b[colKey]||""; }
-                else if (colKey=="status") { av=a.status; bv=b.status; }
-                else av=(a[colKey]||"");
-                bv=(b[colKey]||"");
+                let av = a[colKey] || '';
+                let bv = b[colKey] || '';
+                if (colKey=="amount" || colKey=="interest") {
+                    av = Number(av); bv = Number(bv);
+                    return (av-bv)*savingsSort.dir;
+                } else if (colKey==="maturityDate" || colKey==="investmentDate") {
+                    return (String(av).localeCompare(String(bv)))*savingsSort.dir;
+                } else if (colKey==="status") { av=a.status; bv=b.status; }
+                else { av=(a[colKey]||""); bv=(b[colKey]||""); }
                 if (typeof av === "number") return (av-bv)*savingsSort.dir;
-                return av.localeCompare(bv)*savingsSort.dir;
+                return String(av).localeCompare(String(bv))*savingsSort.dir;
             });
         }
         // Render
@@ -79,6 +84,7 @@ function renderSavings() {
                 <td>${formatCurrency(s.amount)}</td>
                 <td>${formatCurrency(s.interest)}</td>
                 <td>${s.interestType || '-'}</td>
+                <td>${formatDate(s.investmentDate)}</td>
                 <td>${formatDate(s.maturityDate)}</td>
                 <td>${status}</td>
             </tr>`;
@@ -141,13 +147,15 @@ function renderFyEvents(options = { rebuildOptions: false }) {
 
     let augmented = filtered.map((ev, idx) => {
         const saving = personSavings.find(s=>s.id===ev.savingId);
+        const isQuarterly = saving && saving.interestType === 'Quarterly';
+        const normalizedAmount = Number(ev.amount || 0) * (isQuarterly ? 4 : 1);
         return {
             ...ev,
             __ix: idx,
             savingType: ev.savingType || '-',
-            interestType: saving && saving.interestType || '-',
             displayDate: formatDate(ev.date),
-            displayAmount: formatCurrency(ev.amount),
+            displayAmount: formatCurrency(normalizedAmount),
+            _normalizedAmount: normalizedAmount,
         };
     });
     const colKey = FY_COLS[fySort.col];
@@ -159,7 +167,7 @@ function renderFyEvents(options = { rebuildOptions: false }) {
         });
     }
     const rows = augmented.map(ev=>
-        `<tr><td>${ev.displayDate}</td><td>${ev.savingType}</td><td>${ev.interestType}</td><td>${ev.displayAmount}</td></tr>`
+        `<tr><td>${ev.displayDate}</td><td>${ev.savingType}</td><td>${ev.displayAmount}</td></tr>`
     ).join("");
     fyTableBody.insertAdjacentHTML("beforeend", rows);
     // Header click
@@ -182,14 +190,22 @@ function renderFyEvents(options = { rebuildOptions: false }) {
     renderFyCharts();
 }
 
+function getChartConfig() {
+    const typeInvest = localStorage.getItem('chart_type_invest') || 'bar';
+    const typeInterest = localStorage.getItem('chart_type_interest') || 'bar';
+    const color1 = localStorage.getItem('chart_color_1') || '#2563eb';
+    const color2 = localStorage.getItem('chart_color_2') || '#22c55e';
+    return { typeInvest, typeInterest, color1, color2 };
+}
+
 function renderFyCharts() {
     const person = getQueryPerson();
     const personSavings = getSavingsByPerson(person);
     const allEvents = FY.generateAllInterestEvents(personSavings);
-    
+
     // Group by FY - Investment: based on investment date, Interest: based on interest event date
     const fyMap = new Map();
-    
+
     // First, add investments by their investment date FY
     personSavings.forEach(saving => {
         if (saving.investmentDate) {
@@ -200,7 +216,7 @@ function renderFyCharts() {
             fyMap.get(fyLabel).investment += Number(saving.amount || 0);
         }
     });
-    
+
     // Then, add interest by interest event date FY
     allEvents.forEach(ev => {
         const fyLabel = FY.getFyBoundsForDate(ev.date).label;
@@ -216,11 +232,13 @@ function renderFyCharts() {
             entry.interest += interestAmt;
         }
     });
-    
+
     const fyLabels = Array.from(fyMap.keys()).sort();
     const investmentData = fyLabels.map(fy => fyMap.get(fy).investment);
     const interestData = fyLabels.map(fy => fyMap.get(fy).interest);
-    
+
+    const cfg = getChartConfig();
+
     // Render Investment Chart
     const invCanvas = document.getElementById("fy-investment-chart");
     if (invCanvas) {
@@ -230,41 +248,32 @@ function renderFyCharts() {
             datasets: [{
                 label: "Investment by FY",
                 data: fyLabels.length > 0 ? investmentData : [0],
-                backgroundColor: "rgba(37, 99, 235, 0.5)",
-                borderColor: "#2563eb",
+                backgroundColor: cfg.typeInvest === 'line' ? cfg.color1 + '33' : cfg.color1 + '88',
+                borderColor: cfg.color1,
                 borderWidth: 2,
+                fill: cfg.typeInvest === 'line',
+                tension: 0.3,
             }]
         };
         if (fyInvestmentChart) {
-            fyInvestmentChart.data = invData;
-            fyInvestmentChart.update();
-        } else {
-            fyInvestmentChart = new Chart(invCtx, {
-                type: "bar",
-                data: invData,
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            ticks: {
-                                callback: (value) => formatCurrency(value),
-                            },
-                        },
-                    },
-                    plugins: {
-                        tooltip: {
-                            callbacks: {
-                                label(context) {
-                                    return formatCurrency(context.parsed.y);
-                                },
-                            },
-                        },
-                    },
-                },
-            });
+            fyInvestmentChart.destroy();
         }
+        fyInvestmentChart = new Chart(invCtx, {
+            type: cfg.typeInvest,
+            data: invData,
+            options: {
+                responsive: true,
+                scales: {
+                    y: { ticks: { callback: (value) => formatCurrency(value) } }
+                },
+                plugins: {
+                    tooltip: { callbacks: { label(context){ return formatCurrency(context.parsed.y ?? context.raw); } } },
+                    legend: { display: cfg.typeInvest !== 'doughnut' && cfg.typeInvest !== 'pie' ? false : true }
+                }
+            },
+        });
     }
-    
+
     // Render Interest Chart
     const intCanvas = document.getElementById("fy-interest-chart");
     if (intCanvas) {
@@ -274,39 +283,30 @@ function renderFyCharts() {
             datasets: [{
                 label: "Interest by FY",
                 data: fyLabels.length > 0 ? interestData : [0],
-                backgroundColor: "rgba(34, 197, 94, 0.5)",
-                borderColor: "#22c55e",
+                backgroundColor: cfg.typeInterest === 'line' ? cfg.color2 + '33' : cfg.color2 + '88',
+                borderColor: cfg.color2,
                 borderWidth: 2,
+                fill: cfg.typeInterest === 'line',
+                tension: 0.3,
             }]
         };
         if (fyInterestChart) {
-            fyInterestChart.data = intData;
-            fyInterestChart.update();
-        } else {
-            fyInterestChart = new Chart(intCtx, {
-                type: "bar",
-                data: intData,
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            ticks: {
-                                callback: (value) => formatCurrency(value),
-                            },
-                        },
-                    },
-                    plugins: {
-                        tooltip: {
-                            callbacks: {
-                                label(context) {
-                                    return formatCurrency(context.parsed.y);
-                                },
-                            },
-                        },
-                    },
-                },
-            });
+            fyInterestChart.destroy();
         }
+        fyInterestChart = new Chart(intCtx, {
+            type: cfg.typeInterest,
+            data: intData,
+            options: {
+                responsive: true,
+                scales: {
+                    y: { ticks: { callback: (value) => formatCurrency(value) } }
+                },
+                plugins: {
+                    tooltip: { callbacks: { label(context){ return formatCurrency(context.parsed.y ?? context.raw); } } },
+                    legend: { display: cfg.typeInterest !== 'doughnut' && cfg.typeInterest !== 'pie' ? false : true }
+                }
+            },
+        });
     }
 }
 

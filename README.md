@@ -1,30 +1,34 @@
 # Savings Tracker
 
 Savings Tracker is a web application to manage, visualize, and track family or personal savings.  
-It supports savings entry, maturity alerts, tax calculation (India-specific), portfolio summaries, graphical analysis, and seamless export/import of your data.
+It supports savings entry, maturity/interest alerts, tax calculation, portfolio summaries, configurable charts, and seamless export/import of your data.
 
 ## Features
 
-- **Savings Management**: Add, edit, and track savings by person, amount, type, interest, and maturity date
-- **Maturity Alerts**: Automatic alerts for investments maturing in the next 30 days
-- **Family Summary**: Table and summary of all current investments and interest earned
-- **Details by Person**: View all savings activities and maturities for each person
+- **Savings Management**: Add, edit, and track savings by person, amount, type, investment date, interest, and maturity date
+- **Alerts**: Automatic maturity and interest alerts with configurable windows, duration, maximum notifications, and SCSS quarterly treatment
+- **Home Summary**: “Home” page shows cumulative active invested amount and current FY interest for each person
+- **Details by Person**: FY-filtered savings tables and customizable FY comparison charts (type & colors)
 - **Tax Calculator**: Compare income tax under old/new regimes following Indian rules (FY-selectable)
-- **Graph Views**: Comparison graph by every FY Interest and Invested amount
-- **Export/Import**: Easily backup or restore all your data as a .json file (supports sharing data across devices)
+- **Graph Views**: Whole-portfolio charts with configurable types/colors
+- **Export/Import**: Easily back up or restore data as JSON (keep browsers/devices in sync without a DB)
 - **Mobile & Desktop Ready**: Fully responsive design for any device
-- **Private & Secure**: No login, no server, everything stays in your browser
+- **Private & Secure**: No login, no server—everything stays in your browser
+- **Settings**: Central place to configure alert behavior, chart types, and colors
 
 ## How to Use
 
-1. **Clone/Download** and open `index.html` (or deploy the folder to your favorite static hosting, e.g. Vercel, GitHub Pages)
-2. Use navigation tabs to:
-   - Add/manage savings
-   - View summaries and graphs
-   - Compute your taxes (Tax tab)
-   - Sync your data (Sync Data tab)
+1. **Clone/Download** and open `index.html` (or deploy the folder to static hosting such as Vercel or GitHub Pages).
+2. Use the navigation tabs to:
+   - Manage savings (`Manage`)
+   - View per-person summaries & FY comparisons (`Savings Summary`)
+   - Review home dashboard aggregates (`Home`)
+   - Export the complete data in csv file(`Export`)
+   - Run the tax calculator (`Tax Calculator`)
+   - Configure alerts and charts (`Settings`)
+   - Sync data via export/import (`Sync Data`)
 3. **Data Backup/Sync**:  
-   Use the Sync Data tab to export or import your savings data between browsers/devices, because no DB is used
+   Use the Sync Data tab to export/import the savings JSON and move it across browsers/devices.
 
 ## Tech Stack
 
@@ -34,18 +38,19 @@ It supports savings entry, maturity alerts, tax calculation (India-specific), po
 
 ## Structure
 
-- `index.html` - Family overview
+- `index.html` - Home dashboard
 - `manage.html` - Add/update savings
-- `details.html` - Person-wise summaries
+- `details.html` - Person-wise summaries with FY filters and charts
 - `tax.html` - Tax calculation
-- `graph.html` - Charts/graphs
-- `export.html` - Export savings preview
+- `graph.html` - Portfolio charts/dashboard
 - `fy.html` - Financial year interest schedule
-- `sync.html` - Import/export all data
+- `export.html` - Export savings preview
+- `sync.html` - Import/export (data sync)
+- `settings.html` - Alerts and chart configuration
 
 ## Responsive Design
 
-- Works on any screen: mobile/tablet/desktop
-- Buttons, forms, alerts, tables adapt for small or large layouts
+- Works on mobile, tablet, and desktop
+- Buttons, forms, alerts, and tables adapt to small or large layouts
 
 ---

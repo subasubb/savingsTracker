@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings • Savings Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Savings Tracker</h1>
+        <nav class="site-nav">
+            <a href="index.html"><i class="fa-solid fa-home"></i> Overview</a>
+            <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
+            <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
+            <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
+            <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
+            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
+            <a href="settings.html" aria-current="page"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+    </header>
+    <main class="content">
+        <section class="form-section" aria-labelledby="settings-heading" style="max-width: 560px;">
+            <h2 id="settings-heading"><i class="fa-solid fa-sliders"></i> App Settings</h2>
+            <form id="settings-form">
+                <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                    <label>
+                        <span>Maturity alert window (days)</span>
+                        <input type="number" id="setting-maturity-days" min="1" step="1" placeholder="30">
+                    </label>
+                    <label>
+                        <span>Interest alert window (days)</span>
+                        <input type="number" id="setting-interest-days" min="1" step="1" placeholder="30">
+                    </label>
+                    <label>
+                        <span>Toast duration (seconds)</span>
+                        <input type="number" id="setting-toast-s" min="2" step="1" placeholder="8">
+                    </label>
+                    <label>
+                        <span>Max notifications</span>
+                        <input type="number" id="setting-alert-max" min="1" step="1" placeholder="6">
+                    </label>
+                    <label>
+                        <span>Enable alerts</span>
+                        <select id="setting-alert-enabled">
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Treat SCSS as quarterly</span>
+                        <select id="setting-scss-quarterly">
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Investment chart type</span>
+                        <select id="setting-chart-type-invest">
+                            <option value="bar">Bar</option>
+                            <option value="line">Line</option>
+                            <option value="doughnut">Doughnut</option>
+                            <option value="pie">Pie</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Interest chart type</span>
+                        <select id="setting-chart-type-interest">
+                            <option value="bar">Bar</option>
+                            <option value="line">Line</option>
+                            <option value="doughnut">Doughnut</option>
+                            <option value="pie">Pie</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Primary chart color <small id="color1-text" style="color:#64748b"></small></span>
+                        <input type="color" id="setting-chart-color-1" value="#2563eb">
+                    </label>
+                    <label>
+                        <span>Secondary chart color <small id="color2-text" style="color:#64748b"></small></span>
+                        <input type="color" id="setting-chart-color-2" value="#22c55e">
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                    <button type="button" id="settings-reset" class="secondary-btn"><i class="fa-solid fa-rotate"></i> Reset Defaults</button>
+                </div>
+            </form>
+            <p class="form-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
+    </footer>
+    <script>
+    (function(){
+        const matDaysEl = document.getElementById('setting-maturity-days');
+        const intDaysEl = document.getElementById('setting-interest-days');
+        const toastSEl = document.getElementById('setting-toast-s');
+        const maxEl = document.getElementById('setting-alert-max');
+        const enabledEl = document.getElementById('setting-alert-enabled');
+        const scssEl = document.getElementById('setting-scss-quarterly');
+        const typeInvEl = document.getElementById('setting-chart-type-invest');
+        const typeIntEl = document.getElementById('setting-chart-type-interest');
+        const color1El = document.getElementById('setting-chart-color-1');
+        const color2El = document.getElementById('setting-chart-color-2');
+        const color1Text = document.getElementById('color1-text');
+        const color2Text = document.getElementById('color2-text');
+        const form = document.getElementById('settings-form');
+        const resetBtn = document.getElementById('settings-reset');
+        const feedback = document.getElementById('settings-feedback');
+        function load(){
+            const mdays = Number(localStorage.getItem('maturity_alert_days'));
+            const idays = Number(localStorage.getItem('interest_alert_days'));
+            const toastS = Number(localStorage.getItem('alert_toast_s'));
+            const max = Number(localStorage.getItem('alert_max'));
+            const en = localStorage.getItem('alerts_enabled');
+            const scss = localStorage.getItem('scss_quarterly');
+            const tInv = localStorage.getItem('chart_type_invest') || '';
+            const tInt = localStorage.getItem('chart_type_interest') || '';
+            const c1 = localStorage.getItem('chart_color_1') || '';
+            const c2 = localStorage.getItem('chart_color_2') || '';
+            matDaysEl.value = Number.isFinite(mdays) && mdays>0 ? String(mdays) : '';
+            intDaysEl.value = Number.isFinite(idays) && idays>0 ? String(idays) : '';
+            toastSEl.value = Number.isFinite(toastS) && toastS>0 ? String(toastS) : '';
+            maxEl.value = Number.isFinite(max) && max>0 ? String(max) : '';
+            enabledEl.value = en === null ? '1' : (en==='1'||en==='true'? '1':'0');
+            scssEl.value = scss === null ? '1' : (scss==='1'||scss==='true'? '1':'0');
+            if (tInv) typeInvEl.value = tInv;
+            if (tInt) typeIntEl.value = tInt;
+            if (c1) color1El.value = c1;
+            if (c2) color2El.value = c2;
+            color1Text.textContent = `(${color1El.value.toUpperCase()})`;
+            color2Text.textContent = `(${color2El.value.toUpperCase()})`;
+        }
+        function save(){
+            const md = Number(matDaysEl.value);
+            const id = Number(intDaysEl.value);
+            const ts = Number(toastSEl.value);
+            const mx = Number(maxEl.value);
+            const en = enabledEl.value;
+            const sc = scssEl.value;
+            const tInv = typeInvEl.value;
+            const tInt = typeIntEl.value;
+            const c1 = color1El.value;
+            const c2 = color2El.value;
+            if (Number.isFinite(md) && md>0) localStorage.setItem('maturity_alert_days', String(md)); else localStorage.removeItem('maturity_alert_days');
+            if (Number.isFinite(id) && id>0) localStorage.setItem('interest_alert_days', String(id)); else localStorage.removeItem('interest_alert_days');
+            if (Number.isFinite(ts) && ts>0) localStorage.setItem('alert_toast_s', String(ts)); else localStorage.removeItem('alert_toast_s');
+            if (Number.isFinite(mx) && mx>0) localStorage.setItem('alert_max', String(mx)); else localStorage.removeItem('alert_max');
+            localStorage.setItem('alerts_enabled', en==='1' ? '1' : '0');
+            localStorage.setItem('scss_quarterly', sc==='1' ? '1' : '0');
+            localStorage.setItem('chart_type_invest', tInv);
+            localStorage.setItem('chart_type_interest', tInt);
+            localStorage.setItem('chart_color_1', c1);
+            localStorage.setItem('chart_color_2', c2);
+            color1Text.textContent = `(${c1.toUpperCase()})`;
+            color2Text.textContent = `(${c2.toUpperCase()})`;
+            feedback.textContent = 'Settings saved.';
+        }
+        function reset(){
+            ['maturity_alert_days','interest_alert_days','alert_toast_s','alert_max','alerts_enabled','scss_quarterly','chart_type_invest','chart_type_interest','chart_color_1','chart_color_2'].forEach(k=>localStorage.removeItem(k));
+            load();
+            feedback.textContent = 'Settings reset to defaults.';
+        }
+        form.addEventListener('submit', (e)=>{ e.preventDefault(); save(); });
+        resetBtn.addEventListener('click', reset);
+        color1El.addEventListener('input', ()=>{ color1Text.textContent = `(${color1El.value.toUpperCase()})`; });
+        color2El.addEventListener('input', ()=>{ color2Text.textContent = `(${color2El.value.toUpperCase()})`; });
+        load();
+        const yearEl = document.getElementById('copyright-year');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+    })();
+    </script>
+</body>
+</html>

@@ -12,18 +12,19 @@
     <header class="site-header">
         <h1>Savings Tracker</h1>
         <nav class="site-nav">
-            <a href="index.html"><i class="fa-solid fa-home"></i> Overview</a>
+            <a href="index.html"><i class="fa-solid fa-home"></i> Home</a>
             <a href="manage.html" aria-current="page"><i class="fa-solid fa-cog"></i> Manage</a>
             <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
             <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
             <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
             <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
         </nav>
     </header>
 
     <main class="content">
         <section class="form-section" aria-labelledby="manage-heading">
-            <h2 id="manage-heading">Manage Your Savings</h2>
+            <h2 id="manage-heading" tabindex="-1">Manage Your Savings</h2>
             <form id="saving-form" novalidate>
                 <input type="hidden" id="saving-id">
                 <div class="form-grid">
@@ -50,7 +51,8 @@
                         <div style="display:flex;align-items:center;gap:0.4rem;">
                             <select id="saving-type" name="savingType" required style="flex:1;">
                                 <option value="TD">TD</option>
-                                <option value="SSC">SSC</option>
+                                <option value="SSC">SCSS</option>
+                                <option value="SSC">NSC</option>
                                 <option value="__add_new__">+ Add New Type</option>
                             </select>
                             <button type="button" id="remove-type-btn" class="remove-value-btn" title="Remove selected saving type" style="display:none;"><i class="fa-solid fa-times"></i></button>
@@ -117,7 +119,7 @@
                             <th scope="col">Saving Type</th>
                             <th scope="col">Amount</th>
                             <th scope="col">Interest amount</th>
-                            <th scope="col">Interest Type</th>
+                            <th scope="col">Investment Date</th>
                             <th scope="col">Maturity Date</th>
                             <th scope="col">Actions</th>
                         </tr>

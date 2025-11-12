@@ -6,41 +6,102 @@ const FY = window.InterestFY;
 const tableBody = document.querySelector("#savings-table tbody");
 const refreshButton = document.querySelector("#refresh-table");
 
+// Config with localStorage overrides
+const AlertConfig = {
+  get maturityDays() {
+    const v = Number(localStorage.getItem('maturity_alert_days'));
+    return Number.isFinite(v) && v > 0 ? v : 30;
+  },
+  get interestDays() {
+    const v = Number(localStorage.getItem('interest_alert_days'));
+    return Number.isFinite(v) && v > 0 ? v : 30;
+  },
+  get toastMs() {
+    const v = Number(localStorage.getItem('alert_toast_s'));
+    const ms = Number.isFinite(v) && v > 0 ? v*1000 : NaN;
+    return Number.isFinite(ms) ? ms : 8000;
+  },
+  get maxToasts() {
+    const v = Number(localStorage.getItem('alert_max'));
+    return Number.isFinite(v) && v > 0 ? Math.min(10, Math.floor(v)) : 6;
+  },
+  get enabled() {
+    const v = localStorage.getItem('alerts_enabled');
+    return v === null ? true : v === '1' || v === 'true';
+  },
+  get scssQuarterly() {
+    const v = localStorage.getItem('scss_quarterly');
+    return v === null ? true : v === '1' || v === 'true';
+  }
+};
+
 const flashArea = document.createElement('div');
 flashArea.className = 'flash-area';
 const container = document.querySelector('.content');
 container.insertBefore(flashArea, container.querySelector('.table-section'));
 
+// Create top-right notification container (once)
+let notifyContainer = document.getElementById('notify-container');
+if (!notifyContainer) {
+  notifyContainer = document.createElement('div');
+  notifyContainer.id = 'notify-container';
+  notifyContainer.className = 'notify-container';
+  document.body.appendChild(notifyContainer);
+}
+
 function showMaturityFlash() {
-    const { getSavings } = window.SavingsStore;
-    const savings = getSavings ? getSavings() : [];
-    const now = new Date();
-    let alerts = [];
-    for (const s of savings) {
-        if (!s.maturityDate) continue;
-        const diffDays = Math.ceil((new Date(s.maturityDate) - now) / (1000*60*60*24));
-        if (diffDays >= 0 && diffDays < 30) {
-            const amt = s.amount ? '₹' + Number(s.amount).toLocaleString() : '';
-            const type = s.savingType || 'investment';
-            const date = s.maturityDate;
-            const who = s.person || '';
-            let dayMsg = diffDays === 0 ? 'today!' : (diffDays === 1 ? 'tomorrow!' : diffDays + ' days left');
-            alerts.push({
-              id: [amt, type, date, who].join('|'),
-              msg: `A <b>${amt}</b> <b>${type}</b> is maturing on <b>${date}</b> <span class='flash-days'>(${dayMsg})</span> for <b>${who}</b>`
-            });
-        }
-    }
-    let closed = new Set();
-    function renderAlerts() {
-      flashArea.innerHTML = alerts.filter(a => !closed.has(a.id)).map(a =>
-        `<div class="flash-message flash-warning dismissible"><button type="button" aria-label="Close" class="flash-close" data-id="${a.id}">&times;</button> ${a.msg}</div>`
-      ).join('');
-      flashArea.querySelectorAll('.flash-close').forEach(btn => {
-        btn.onclick = function() { closed.add(btn.dataset.id); renderAlerts(); };
+  if (!AlertConfig.enabled) { notifyContainer.innerHTML=''; return; }
+  const { getSavings } = window.SavingsStore;
+  const savings = getSavings ? getSavings() : [];
+  const now = new Date();
+  let alerts = [];
+  for (const s of savings) {
+    if (!s.maturityDate) continue;
+    const diffDays = Math.ceil((new Date(s.maturityDate) - now) / (1000*60*60*24));
+    if (diffDays >= 0 && diffDays < AlertConfig.maturityDays) {
+      const amt = s.amount ? '₹' + Number(s.amount).toLocaleString() : '';
+      const type = s.savingType || 'investment';
+      const date = s.maturityDate;
+      const who = s.person || '';
+      let dayMsg = diffDays === 0 ? 'today!' : (diffDays === 1 ? 'tomorrow!' : diffDays + ' days left');
+      alerts.push({
+        id: ['maturity', amt, type, date, who].join('|'),
+        msg: `A <b>${amt}</b> <b>${type}</b> is maturing on <b>${date}</b> <span class='flash-days'>(${dayMsg})</span> for <b>${who}</b>`
       });
     }
-    renderAlerts();
+  }
+  // Interest due within configured days
+  const events = FY.generateAllInterestEvents(savings);
+  for (const ev of events) {
+    const evDate = new Date(ev.date);
+    const diffDays = Math.ceil((evDate - now) / (1000*60*60*24));
+    if (diffDays >= 0 && diffDays < AlertConfig.interestDays) {
+      const saving = savings.find(x => x.id === ev.savingId);
+      const who = saving?.person || '';
+      const type = ev.savingType || saving?.savingType || 'investment';
+      const date = ev.date;
+      // Treat SCSS as quarterly if configured
+      const isQuarterly = (saving && saving.interestType === 'Quarterly') || (AlertConfig.scssQuarterly && saving && saving.savingType === 'SCSS');
+      let amount = Number(ev.amount || 0) * (isQuarterly ? 4 : 1);
+      const amt = '₹' + amount.toLocaleString();
+      let dayMsg = diffDays === 0 ? 'today!' : (diffDays === 1 ? 'tomorrow!' : diffDays + ' days left');
+      alerts.push({
+        id: ['interest', amt, type, date, who].join('|'),
+        msg: `Interest of <b>${amt}</b> for <b>${type}</b> is due on <b>${date}</b> <span class='flash-days'>(${dayMsg})</span> for <b>${who}</b>`
+      });
+    }
+  }
+  // Render compact toasts
+  notifyContainer.innerHTML = '';
+  alerts.slice(0, AlertConfig.maxToasts).forEach((a) => {
+    const el = document.createElement('div');
+    el.className = 'notify';
+    el.innerHTML = `${a.msg}<button type="button" class="notify-close" aria-label="Close">&times;</button>`;
+    const btn = el.querySelector('.notify-close');
+    btn.onclick = () => el.remove();
+    notifyContainer.appendChild(el);
+    setTimeout(() => { if (el.isConnected) el.remove(); }, AlertConfig.toastMs);
+  });
 }
 
 showMaturityFlash();

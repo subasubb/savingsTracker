@@ -556,6 +556,52 @@ th.sort-desc::after {
   font-size: 0.98em;
 }
 
+/* Compact notifications (Overview) */
+.notify-container {
+  position: fixed;
+  top: 74px; /* below sticky header */
+  right: 12px;
+  width: clamp(240px, 40vw, 360px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+  pointer-events: none; /* allow clicks through gaps */
+}
+.notify {
+  pointer-events: auto;
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  color: #92400e;
+  border-radius: 10px;
+  padding: 10px 12px 10px 36px;
+  box-shadow: 0 10px 24px -14px rgba(0,0,0,0.35);
+  position: relative;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  animation: slideInRight .25s ease-out both;
+}
+.notify::before {
+  content: '⚠️';
+  position: absolute;
+  left: 10px;
+  top: 9px;
+}
+.notify .notify-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: #b45309;
+  font-size: 1.1rem;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.notify .notify-close:hover { opacity: 1; }
+
+@keyframes slideInRight { from { opacity: 0; transform: translateX(18px);} to { opacity: 1; transform: translateX(0);} }
+
 @media (max-width: 720px) {
     .site-header {
         flex-direction: column;
@@ -632,6 +678,7 @@ th.sort-desc::after {
     min-width: 98px;
     padding: 0.8em 0.6em;
   }
+  .notify-container { top: 120px; right: 8px; width: clamp(220px, 58vw, 320px); }
 }
 .remove-value-btn {
   background: #fee2e2;
@@ -653,5 +700,13 @@ th.sort-desc::after {
   .flash-message, .summary-table-section, .form-section, .table-section {
     font-size: 0.97em;
   }
+}
+
+/* Manage table: avoid horizontal scroll by allowing wrap */
+#manage-table {
+  min-width: auto;
+}
+#manage-table th, #manage-table td {
+  white-space: normal;
 }
 

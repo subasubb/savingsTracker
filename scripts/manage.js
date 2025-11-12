@@ -12,7 +12,7 @@ const personSelect = document.querySelector("#saving-person");
 const personFilter = document.querySelector("#person-filter");
 
 const DEFAULT_PERSON_NAMES = ["Abi", "Banumathi", "Subash", "Subbaian"];
-const DEFAULT_SAVING_TYPES = ["TD", "SSC"];
+const DEFAULT_SAVING_TYPES = ["TD", "SCSS", "NSC"];
 const DEFAULT_INTEREST_TYPES = ["Annually", "Quarterly"];
 
 let PERSON_NAMES = [...DEFAULT_PERSON_NAMES];
@@ -42,6 +42,9 @@ function updateSelectOptions() {
     const interestTypeSelect = document.querySelector("#saving-interest-type");
     const personFilter = document.querySelector("#person-filter");
     
+    // Sort names alphabetically for consistent UX
+    PERSON_NAMES = [...new Set(PERSON_NAMES)].sort((a,b)=>String(a).localeCompare(String(b)));
+
     if (personSelect) {
         const current = personSelect.value;
         personSelect.innerHTML = PERSON_NAMES.map(n => `<option value="${n}">${n}</option>`).join('') + '<option value="__add_new__">+ Add New Name</option>';
@@ -130,7 +133,7 @@ function removeCustomValue(type, value) {
 let filterTerm = "";
 let filterPerson = ""; // empty means All
 let manageSort = { col: 0, dir: 1 };
-const MANAGE_COLS = ['sno','person','savingType','amount','interest','interestType','maturityDate'];
+const MANAGE_COLS = ['sno','person','savingType','amount','interest','investmentDate','maturityDate'];
 
 function buildFormData() {
     const id = form.querySelector("#saving-id").value;
@@ -199,7 +202,7 @@ function renderTable() {
     tableBody.innerHTML = "";
     if (visibleSavings.length === 0) {
         tableBody.innerHTML =
-            '<tr class="empty-row"><td colspan="6">No savings match your filters. Try adding or adjusting your search.</td></tr>';
+            '<tr class="empty-row"><td colspan="8">No savings match your filters. Try adding or adjusting your search.</td></tr>';
         return;
     }
 
@@ -217,6 +220,12 @@ function renderTable() {
 
     // Sorting logic
     let sorted = [...visibleSavings];
+    // Always prioritize newest first by createdAt/investmentDate desc
+    sorted.sort((a,b) => {
+        const aKey = a.createdAt || a.investmentDate || '';
+        const bKey = b.createdAt || b.investmentDate || '';
+        return String(bKey).localeCompare(String(aKey));
+    });
     const sortField = MANAGE_COLS[manageSort.col];
     if (sortField && sortField !== 'sno') {
         sorted.sort((a,b) => {
@@ -225,10 +234,10 @@ function renderTable() {
             if (sortField==='amount' || sortField==='interest') {
                 av = Number(av); bv = Number(bv);
                 return (av-bv)*manageSort.dir;
-            } else if (sortField==='maturityDate') {
-                return (av.localeCompare(bv))*manageSort.dir;
+            } else if (sortField==='maturityDate' || sortField==='investmentDate') {
+                return String(av).localeCompare(String(bv))*manageSort.dir;
             } else {
-                return av.localeCompare(bv)*manageSort.dir;
+                return String(av).localeCompare(String(bv))*manageSort.dir;
             }
         });
     }
@@ -241,7 +250,7 @@ function renderTable() {
                 <td>${saving.savingType}</td>
                 <td>${formatCurrency(saving.amount)}</td>
                 <td>${formatCurrency(saving.interest)}</td>
-                <td>${saving.interestType || '-'}</td>
+                <td>${formatDate(saving.investmentDate)}</td>
                 <td>${formatDate(saving.maturityDate)}</td>
                 <td>
                     <button type="button" class="link-button edit" data-id="${saving.id}">Edit</button>
@@ -407,11 +416,17 @@ tableBody?.addEventListener("click", (event) => {
     const button = event.target.closest("button.edit");
     if (button) {
         populateForm(button.dataset.id);
-        // Scroll to form and focus on the first meaningful field (saving type)
-        form?.scrollIntoView({ behavior: "smooth", block: "start" });
+        // Scroll to form and focus the section heading for clarity
+        const heading = document.getElementById('manage-heading');
+        if (heading) {
+            heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => heading.focus(), 250);
+        } else {
+            form?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         const firstField = form?.querySelector("#saving-type") || form?.querySelector("input, select, textarea");
         if (firstField && typeof firstField.focus === "function") {
-            setTimeout(() => firstField.focus(), 250);
+            setTimeout(() => firstField.focus(), 400);
         }
     }
 });

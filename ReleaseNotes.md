@@ -1,5 +1,13 @@
 # Release Notes
 
+## *v2.4.1*
+- Bug fixes and UI Improved
+- Customise graph type and color in settings
+
+## *v2.4.0*
+- Added Setting to manage the alerts
+- Various bug fixes
+
 ## *v2.3.1*
 - Bug Fixes
 

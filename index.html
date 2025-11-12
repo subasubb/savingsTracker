@@ -12,12 +12,13 @@
     <header class="site-header">
         <h1>Savings Tracker</h1>
         <nav class="site-nav">
-            <a href="index.html" aria-current="page"><i class="fa-solid fa-home"></i> Overview</a>
+            <a href="index.html" aria-current="page"><i class="fa-solid fa-home"></i> Home</a>
             <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
             <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
             <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
             <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
             <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
         </nav>
     </header>
 
@@ -31,9 +32,10 @@
             <div class="section-header">
                 <h2 id="savings-table-heading">Family Summary</h2>
                 <div class="table-actions">
-                    <button id="refresh-table" type="button" class="secondary-btn"><i class="fas fa-rotate-right"></i> Refresh</button>
+                    <button id="refresh-table" type="button" class="secondary-btn">Refresh</button>
                 </div>
             </div>
+            <p class="section-lead" style="margin: -0.6em 0 1.2em 0;">Cumulative active invested amount and current FY interest for each person.</p>
             <div class="responsive-table">
                 <table id="savings-table">
                     <thead>

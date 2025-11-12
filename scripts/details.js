@@ -3,7 +3,7 @@ const { formatCurrency, formatDate, sortSavingsByMaturity } = window.Utils;
 const { getSavingsByPerson } = window.SavingsStore;
 const FY = window.InterestFY;
 const NAMES = ["Abi", "Banumathi", "Subash", "Subbaian"];
-const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType", "maturityDate", "status"];
+const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType", "investmentDate", "maturityDate", "status"];
 const FY_COLS = ["date", "savingType", "interestType", "interest"];
 
 function createSection(person) {
@@ -13,12 +13,6 @@ function createSection(person) {
     outer.innerHTML = `
         <div class="section-header">
             <h2>Name Details • ${person}</h2>
-            <div class="table-actions">
-                <label>
-                    <span>Financial Year</span>
-                    <select id="fy-select-${person}"></select>
-                </label>
-            </div>
         </div>
         <div class="responsive-table" style="margin-bottom:1.2em;">
             <table id="person-table-${person}">
@@ -29,12 +23,19 @@ function createSection(person) {
                         <th class="sortable" data-sort="amount">Amount</th>
                         <th class="sortable" data-sort="interest">Interest amount</th>
                         <th class="sortable" data-sort="interestType">Interest Type</th>
+                        <th class="sortable" data-sort="investmentDate">Investment Date</th>
                         <th class="sortable" data-sort="maturityDate">Maturity Date</th>
                         <th class="sortable" data-sort="status">Status</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
             </table>
+        </div>
+        <div class="table-actions" style="margin-top: 1.0em;">
+            <label>
+                <span>Financial Year</span>
+                <select id="fy-select-${person}"></select>
+            </label>
         </div>
         <h3 id="fy-events-title-${person}" style="margin-top: 1.1em; margin-bottom: 0.4em"></h3>
         <div class="responsive-table" style="margin-bottom:0.6em;">
@@ -43,13 +44,12 @@ function createSection(person) {
                     <tr>
                         <th class="sortable" data-sort="date">Date</th>
                         <th class="sortable" data-sort="savingType">Saving Type</th>
-                        <th class="sortable" data-sort="interestType">Interest Type</th>
                         <th class="sortable" data-sort="interest">Interest Amount</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
                 <tfoot>
-                    <tr><th colspan="3">Total Interest</th>
+                    <tr><th colspan="2">Total Interest</th>
                         <td id="fy-total-${person}"></td></tr>
                 </tfoot>
             </table>
@@ -63,6 +63,8 @@ function renderSection(person) {
     const today = new Date().toISOString().slice(0,10);
     let savingsSort = {col:0,dir:1};
     let fySort = {col:0,dir:1};
+    // Default sort by investmentDate desc
+    savingsSort = { col: SAVINGS_COLS.indexOf('investmentDate'), dir: -1 };
 
     function renderSavingsTable() {
         const tbody = section.querySelector(`#person-table-${person} tbody`);
@@ -75,11 +77,11 @@ function renderSection(person) {
             augmented.sort((a,b) => {
                 let av,bv;
                 if (colKey==="amount"||colKey==="interest") { av=Number(a[colKey]||0); bv=Number(bv||0); }
-                else if (colKey==="maturityDate") { av=a[colKey]||""; bv=b[colKey]||""; }
+                else if (colKey==="maturityDate" || colKey==="investmentDate") { av=a[colKey]||""; bv=b[colKey]||""; }
                 else if (colKey==="status") { av=a.status; bv=b.status; }
                 else av=(a[colKey]||""); bv=(b[colKey]||"");
                 if (typeof av === "number") return (av-bv)*savingsSort.dir;
-                return av.localeCompare(bv)*savingsSort.dir;
+                return String(av).localeCompare(String(bv))*savingsSort.dir;
             });
         }
         if (!augmented.length) {
@@ -95,6 +97,7 @@ function renderSection(person) {
                     <td>${formatCurrency(s.amount)}</td>
                     <td>${formatCurrency(s.interest)}</td>
                     <td>${s.interestType || '-'}</td>
+                    <td>${formatDate(s.investmentDate)}</td>
                     <td>${formatDate(s.maturityDate)}</td>
                     <td>${status}</td>
                 </tr>`;
@@ -122,12 +125,25 @@ function renderSection(person) {
         const allEvents = FY.generateAllInterestEvents(savings);
         const fySel = section.querySelector(`#fy-select-${person}`);
         const title = section.querySelector(`#fy-events-title-${person}`);
+        if (!fySel.dataset.userSelected) fySel.dataset.userSelected = '0';
+        const userSelected = fySel.dataset.userSelected === '1';
+        const previousRaw = fySel.value;
         // Fill dropdown
-        const labels = FY.listFyLabelsForEvents(allEvents);
-        let current = FY.getCurrentFyLabel();
-        fySel.innerHTML = ["<option value=__all__>All</option>"].concat(labels.map(l=>`<option value="${l}">${l}</option>`)).join('');
-        fySel.value = labels.includes(current) ? current : "__all__";
-        fySel.onchange = ()=>renderFyEventsTable();
+        let labels = FY.listFyLabelsForEvents(allEvents);
+        const currentFY = FY.getCurrentFyLabel();
+        if (!labels.includes(currentFY)) labels = [currentFY, ...labels];
+        const options = ["<option value=__all__>All</option>", ...labels.map(l=>`<option value="${l}">${l}</option>`)];
+        fySel.innerHTML = options.join('');
+        let nextValue;
+        if (userSelected && previousRaw && (previousRaw === '__all__' || labels.includes(previousRaw))) {
+            nextValue = previousRaw;
+        } else if (labels.includes(currentFY)) {
+            nextValue = currentFY;
+        } else {
+            nextValue = "__all__";
+        }
+        fySel.value = nextValue;
+        fySel.onchange = ()=>{ fySel.dataset.userSelected = '1'; renderFyEventsTable(); };
         // Heading
         const selected = fySel.value;
         if (title) {
@@ -138,13 +154,15 @@ function renderSection(person) {
         let filtered = selected==='__all__' ? allEvents : allEvents.filter(ev=>FY.getFyBoundsForDate(ev.date).label===selected);
         let augmented = filtered.map((ev, idx) => {
             const saving = savings.find(s=>s.id===ev.savingId);
+            const isQuarterly = saving && saving.interestType === 'Quarterly';
+            const normalizedAmount = Number(ev.amount || 0) * (isQuarterly ? 4 : 1);
             return {
                 ...ev,
                 __ix: idx,
                 savingType: ev.savingType||'-',
-                interestType: saving && saving.interestType||'-',
                 displayDate: formatDate(ev.date),
-                displayAmount: formatCurrency(ev.amount),
+                displayAmount: formatCurrency(normalizedAmount),
+                _normalizedAmount: normalizedAmount,
             };
         });
         // Sorting
@@ -158,10 +176,10 @@ function renderSection(person) {
         }
         const tbody = section.querySelector(`#fy-events-table-${person} tbody`);
         if (!augmented.length) {
-            tbody.innerHTML = '<tr class="empty-row"><td colspan="4">No interest events for this selection.</td></tr>';
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="3">No interest events for this selection.</td></tr>';
         } else {
             tbody.innerHTML = augmented.map(ev=>
-                `<tr><td>${ev.displayDate}</td><td>${ev.savingType}</td><td>${ev.interestType}</td><td>${ev.displayAmount}</td></tr>`
+                `<tr><td>${ev.displayDate}</td><td>${ev.savingType}</td><td>${ev.displayAmount}</td></tr>`
             ).join("");
         }
         // Header click
@@ -180,7 +198,7 @@ function renderSection(person) {
             });
         }
         // Total
-        section.querySelector(`#fy-total-${person}`).textContent = formatCurrency(filtered.reduce((s, ev) => s + Number(ev.amount||0),0));
+        section.querySelector(`#fy-total-${person}`).textContent = formatCurrency(augmented.reduce((s, ev) => s + Number(ev._normalizedAmount||0),0));
     }
 
     renderSavingsTable();
@@ -225,7 +243,7 @@ function renderFamilyTotals() {
 // Mount all sections
 const root = document.getElementById('summary-root');
 renderFamilyTotals();
-NAMES.forEach(person => {
+[...NAMES].sort((a,b)=>a.localeCompare(b)).forEach(person => {
     const sec = createSection(person);
     sec.id = `section-${person}`;
     root.appendChild(sec);
