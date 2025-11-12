@@ -6,17 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Savings Tracker</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 <body>
     <header class="site-header">
         <h1>Savings Tracker</h1>
         <nav class="site-nav">
-            <a href="index.html" aria-current="page">Overview</a>
-            <a href="manage.html">Manage</a>
-            <a href="details.html">Savings Summary</a>
-            <a href="tax.html">Tax Calculator</a>
-            <a href="export.html">Export</a>
-            <a href="sync.html">Sync Data</a>
+            <a href="index.html" aria-current="page"><i class="fa-solid fa-home"></i> Overview</a>
+            <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
+            <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
+            <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
+            <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
+            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
         </nav>
     </header>
 
@@ -30,7 +31,7 @@
             <div class="section-header">
                 <h2 id="savings-table-heading">Family Summary</h2>
                 <div class="table-actions">
-                    <button id="refresh-table" type="button" class="secondary-btn">Refresh</button>
+                    <button id="refresh-table" type="button" class="secondary-btn"><i class="fas fa-rotate-right"></i> Refresh</button>
                 </div>
             </div>
             <div class="responsive-table">

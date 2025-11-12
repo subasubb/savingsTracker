@@ -11,8 +11,121 @@ const deleteButton = document.querySelector("#delete-btn");
 const personSelect = document.querySelector("#saving-person");
 const personFilter = document.querySelector("#person-filter");
 
-const PERSON_NAMES = ["Abi", "Banumathi", "Subash", "Subbaian"];
-const SAVING_TYPES = ["TD", "SSC"];
+const DEFAULT_PERSON_NAMES = ["Abi", "Banumathi", "Subash", "Subbaian"];
+const DEFAULT_SAVING_TYPES = ["TD", "SSC"];
+const DEFAULT_INTEREST_TYPES = ["Annually", "Quarterly"];
+
+let PERSON_NAMES = [...DEFAULT_PERSON_NAMES];
+let SAVING_TYPES = [...DEFAULT_SAVING_TYPES];
+let INTEREST_TYPES = [...DEFAULT_INTEREST_TYPES];
+
+// Load custom values from localStorage
+function loadCustomValues() {
+    const savedNames = localStorage.getItem('custom_person_names');
+    const savedTypes = localStorage.getItem('custom_saving_types');
+    const savedInterestTypes = localStorage.getItem('custom_interest_types');
+    if (savedNames) PERSON_NAMES = JSON.parse(savedNames);
+    if (savedTypes) SAVING_TYPES = JSON.parse(savedTypes);
+    if (savedInterestTypes) INTEREST_TYPES = JSON.parse(savedInterestTypes);
+    updateSelectOptions();
+}
+
+function saveCustomValues() {
+    localStorage.setItem('custom_person_names', JSON.stringify(PERSON_NAMES));
+    localStorage.setItem('custom_saving_types', JSON.stringify(SAVING_TYPES));
+    localStorage.setItem('custom_interest_types', JSON.stringify(INTEREST_TYPES));
+}
+
+function updateSelectOptions() {
+    const personSelect = document.querySelector("#saving-person");
+    const typeSelect = document.querySelector("#saving-type");
+    const interestTypeSelect = document.querySelector("#saving-interest-type");
+    const personFilter = document.querySelector("#person-filter");
+    
+    if (personSelect) {
+        const current = personSelect.value;
+        personSelect.innerHTML = PERSON_NAMES.map(n => `<option value="${n}">${n}</option>`).join('') + '<option value="__add_new__">+ Add New Name</option>';
+        if (PERSON_NAMES.includes(current) || current === '__add_new__') personSelect.value = current;
+        updateRemoveButton('person', personSelect);
+    }
+    if (personFilter) {
+        const current = personFilter.value;
+        personFilter.innerHTML = '<option value="">All</option>' + PERSON_NAMES.map(n => `<option value="${n}">${n}</option>`).join('');
+        if (PERSON_NAMES.includes(current) || current === '') personFilter.value = current;
+    }
+    if (typeSelect) {
+        const current = typeSelect.value;
+        typeSelect.innerHTML = SAVING_TYPES.map(t => `<option value="${t}">${t}</option>`).join('') + '<option value="__add_new__">+ Add New Type</option>';
+        if (SAVING_TYPES.includes(current) || current === '__add_new__') typeSelect.value = current;
+        updateRemoveButton('saving', typeSelect);
+    }
+    if (interestTypeSelect) {
+        const current = interestTypeSelect.value;
+        interestTypeSelect.innerHTML = INTEREST_TYPES.map(t => `<option value="${t}">${t}</option>`).join('') + '<option value="__add_new__">+ Add New Type</option>';
+        if (INTEREST_TYPES.includes(current) || current === '__add_new__') interestTypeSelect.value = current;
+        updateRemoveButton('interest', interestTypeSelect);
+    }
+}
+
+function updateRemoveButton(type, selectEl) {
+    const btnId = type === 'person' ? '#remove-person-btn' : type === 'saving' ? '#remove-type-btn' : '#remove-interest-btn';
+    const btn = document.querySelector(btnId);
+    if (!btn) return;
+    
+    const selectedValue = selectEl.value;
+    const defaultArray = type === 'person' ? DEFAULT_PERSON_NAMES : type === 'saving' ? DEFAULT_SAVING_TYPES : DEFAULT_INTEREST_TYPES;
+    const isCustom = selectedValue && selectedValue !== '__add_new__' && !defaultArray.includes(selectedValue);
+    
+    if (isCustom) {
+        btn.style.display = 'block';
+        btn.onclick = function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (confirm(`Remove "${selectedValue}" from ${type === 'person' ? 'names' : type === 'saving' ? 'saving types' : 'interest types'}?`)) {
+                removeCustomValue(type, selectedValue);
+            }
+        };
+    } else {
+        btn.style.display = 'none';
+    }
+}
+
+function removeCustomValue(type, value) {
+    let array, defaultArray;
+    if (type === 'person') {
+        array = PERSON_NAMES;
+        defaultArray = DEFAULT_PERSON_NAMES;
+    } else if (type === 'saving') {
+        array = SAVING_TYPES;
+        defaultArray = DEFAULT_SAVING_TYPES;
+    } else {
+        array = INTEREST_TYPES;
+        defaultArray = DEFAULT_INTEREST_TYPES;
+    }
+    
+    // Don't allow removing default values
+    if (defaultArray.includes(value)) {
+        alert('Cannot remove default values');
+        return;
+    }
+    
+    const index = array.indexOf(value);
+    if (index > -1) {
+        array.splice(index, 1);
+        saveCustomValues();
+        updateSelectOptions();
+        // Clear form if the removed value was selected
+        const selectId = type === 'person' ? '#saving-person' : type === 'saving' ? '#saving-type' : '#saving-interest-type';
+        const select = document.querySelector(selectId);
+        if (select && select.value === value) {
+            if (type === 'person') select.value = PERSON_NAMES[0];
+            else if (type === 'saving') select.value = SAVING_TYPES[0];
+            else select.value = INTEREST_TYPES[0];
+        }
+        // Update remove button after removal
+        if (select) updateRemoveButton(type, select);
+    }
+}
 
 let filterTerm = "";
 let filterPerson = ""; // empty means All
@@ -21,12 +134,47 @@ const MANAGE_COLS = ['sno','person','savingType','amount','interest','interestTy
 
 function buildFormData() {
     const id = form.querySelector("#saving-id").value;
-    const person = PERSON_NAMES.includes(form.querySelector("#saving-person")?.value) ? form.querySelector("#saving-person").value : PERSON_NAMES[0];
+    let person = form.querySelector("#saving-person")?.value;
+    if (person === '__add_new__') {
+        person = form.querySelector("#saving-person-new")?.value?.trim();
+        if (!person) throw new Error("Please enter a name");
+        if (!PERSON_NAMES.includes(person)) {
+            PERSON_NAMES.push(person);
+            saveCustomValues();
+            updateSelectOptions();
+            updateRemoveButton('person', form.querySelector("#saving-person"));
+        }
+    }
+    if (!PERSON_NAMES.includes(person)) person = PERSON_NAMES[0];
+    
     const investmentDate = form.querySelector("#saving-investment-date").value;
-    const savingType = SAVING_TYPES.includes(form.querySelector("#saving-type")?.value) ? form.querySelector("#saving-type").value : SAVING_TYPES[0];
+    let savingType = form.querySelector("#saving-type")?.value;
+    if (savingType === '__add_new__') {
+        savingType = form.querySelector("#saving-type-new")?.value?.trim();
+        if (!savingType) throw new Error("Please enter a saving type");
+        if (!SAVING_TYPES.includes(savingType)) {
+            SAVING_TYPES.push(savingType);
+            saveCustomValues();
+            updateSelectOptions();
+            updateRemoveButton('saving', form.querySelector("#saving-type"));
+        }
+    }
+    if (!SAVING_TYPES.includes(savingType)) savingType = SAVING_TYPES[0];
+    
     const amount = parseNumber(form.querySelector("#saving-amount").value);
     const interest = parseNumber(form.querySelector("#saving-interest").value);
-    const interestType = form.querySelector("#saving-interest-type").value;
+    let interestType = form.querySelector("#saving-interest-type")?.value;
+    if (interestType === '__add_new__') {
+        interestType = form.querySelector("#saving-interest-type-new")?.value?.trim();
+        if (!interestType) throw new Error("Please enter an interest type");
+        if (!INTEREST_TYPES.includes(interestType)) {
+            INTEREST_TYPES.push(interestType);
+            saveCustomValues();
+            updateSelectOptions();
+            updateRemoveButton('interest', form.querySelector("#saving-interest-type"));
+        }
+    }
+    if (!INTEREST_TYPES.includes(interestType)) interestType = INTEREST_TYPES[0];
     const maturityDate = form.querySelector("#saving-maturity").value;
 
     if (!person) throw new Error("Name is required");
@@ -124,16 +272,36 @@ function populateForm(id) {
         showFeedback("Could not find that saving", true);
         return;
     }
+    // Add person to list if not present
+    if (saving.person && !PERSON_NAMES.includes(saving.person)) {
+        PERSON_NAMES.push(saving.person);
+        saveCustomValues();
+    }
+    // Add saving type if not present
+    if (saving.savingType && !SAVING_TYPES.includes(saving.savingType)) {
+        SAVING_TYPES.push(saving.savingType);
+        saveCustomValues();
+    }
+    // Add interest type if not present
+    if (saving.interestType && !INTEREST_TYPES.includes(saving.interestType)) {
+        INTEREST_TYPES.push(saving.interestType);
+        saveCustomValues();
+    }
+    updateSelectOptions();
     if (personSelect) personSelect.value = PERSON_NAMES.includes(saving.person) ? saving.person : PERSON_NAMES[0];
     form.querySelector("#saving-id").value = saving.id;
     form.querySelector("#saving-investment-date").value = saving.investmentDate || (saving.createdAt ? saving.createdAt.slice(0,10) : "");
     form.querySelector("#saving-type").value = SAVING_TYPES.includes(saving.savingType) ? saving.savingType : SAVING_TYPES[0];
     form.querySelector("#saving-amount").value = saving.amount;
     form.querySelector("#saving-interest").value = saving.interest;
-    form.querySelector("#saving-interest-type").value = saving.interestType || "Annually";
+    form.querySelector("#saving-interest-type").value = INTEREST_TYPES.includes(saving.interestType) ? saving.interestType : INTEREST_TYPES[0];
     form.querySelector("#saving-maturity").value = saving.maturityDate;
     deleteButton.hidden = false;
     deleteButton.dataset.id = saving.id;
+    // Update remove buttons
+    updateRemoveButton('person', personSelect);
+    updateRemoveButton('saving', form.querySelector("#saving-type"));
+    updateRemoveButton('interest', form.querySelector("#saving-interest-type"));
     showFeedback("Editing existing saving", false);
 }
 
@@ -146,9 +314,17 @@ function clearForm(options = {}) {
     if (investEl && !investEl.value) investEl.value = today;
     if (personSelect) personSelect.value = PERSON_NAMES[0];
     form.querySelector("#saving-type").value = SAVING_TYPES[0];
-    form.querySelector("#saving-interest-type").value = "Annually";
+    form.querySelector("#saving-interest-type").value = INTEREST_TYPES[0];
+    // Hide new input fields
+    document.querySelector("#saving-person-new").style.display = 'none';
+    document.querySelector("#saving-type-new").style.display = 'none';
+    document.querySelector("#saving-interest-type-new").style.display = 'none';
     deleteButton.hidden = true;
     deleteButton.dataset.id = "";
+    // Update remove buttons
+    if (personSelect) updateRemoveButton('person', personSelect);
+    updateRemoveButton('saving', form.querySelector("#saving-type"));
+    updateRemoveButton('interest', form.querySelector("#saving-interest-type"));
     if (!silent) {
         showFeedback("Form cleared", false);
     }
@@ -244,9 +420,54 @@ listenToStorageChanges(() => {
     renderTable();
 });
 
+// Handle "Add New" option selection
+document.querySelector("#saving-person")?.addEventListener("change", function(e) {
+    const newInput = document.querySelector("#saving-person-new");
+    if (e.target.value === '__add_new__') {
+        if (newInput) newInput.style.display = 'block';
+        if (newInput) newInput.required = true;
+    } else {
+        if (newInput) newInput.style.display = 'none';
+        if (newInput) newInput.required = false;
+    }
+    updateRemoveButton('person', e.target);
+});
+
+document.querySelector("#saving-type")?.addEventListener("change", function(e) {
+    const newInput = document.querySelector("#saving-type-new");
+    if (e.target.value === '__add_new__') {
+        if (newInput) newInput.style.display = 'block';
+        if (newInput) newInput.required = true;
+    } else {
+        if (newInput) newInput.style.display = 'none';
+        if (newInput) newInput.required = false;
+    }
+    updateRemoveButton('saving', e.target);
+});
+
+document.querySelector("#saving-interest-type")?.addEventListener("change", function(e) {
+    const newInput = document.querySelector("#saving-interest-type-new");
+    if (e.target.value === '__add_new__') {
+        if (newInput) newInput.style.display = 'block';
+        if (newInput) newInput.required = true;
+    } else {
+        if (newInput) newInput.style.display = 'none';
+        if (newInput) newInput.required = false;
+    }
+    updateRemoveButton('interest', e.target);
+});
+
 document.addEventListener("DOMContentLoaded", () => {
+    loadCustomValues();
     renderTable();
     clearForm({ silent: true });
+    // Update remove buttons on load
+    const personSelect = document.querySelector("#saving-person");
+    const typeSelect = document.querySelector("#saving-type");
+    const interestTypeSelect = document.querySelector("#saving-interest-type");
+    if (personSelect) updateRemoveButton('person', personSelect);
+    if (typeSelect) updateRemoveButton('saving', typeSelect);
+    if (interestTypeSelect) updateRemoveButton('interest', interestTypeSelect);
     const yearEl = document.querySelector("#copyright-year");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 });

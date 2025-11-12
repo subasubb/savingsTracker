@@ -6,7 +6,7 @@ const importFeedback = document.getElementById('import-feedback');
 exportBtn && exportBtn.addEventListener('click', () => {
     let toExport = {};
     if (window.SavingsStore && window.SavingsStore.getSavings) {
-        toExport['savings'] = window.SavingsStore.getSavings();
+        toExport['savings-tracker-data'] = window.SavingsStore.getSavings();
     } else {
         for (let i = 0; i < localStorage.length; ++i) {
             const key = localStorage.key(i);

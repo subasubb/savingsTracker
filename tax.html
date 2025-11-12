@@ -5,23 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tax Calculator • Savings Tracker</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 <body>
     <header class="site-header">
         <h1>Savings Tracker</h1>
         <nav class="site-nav">
-            <a href="index.html">Overview</a>
-            <a href="manage.html">Manage</a>
-            <a href="details.html">Savings Summary</a>
-            <a href="tax.html" aria-current="page">Tax Calculator</a>
-            <a href="export.html">Export</a>
-            <a href="sync.html">Sync Data</a>
+            <a href="index.html"><i class="fa-solid fa-home"></i> Overview</a>
+            <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
+            <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
+            <a href="tax.html" aria-current="page"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
+            <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
+            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
         </nav>
     </header>
     <main class="content">
         <section class="form-section" aria-labelledby="tax-calc-heading">
-            <h2 id="tax-calc-heading">Income Tax Calculator</h2>
-            <p class="section-lead">Compare your tax under the old and new regime for FY <span id="current-fy"></span>. Interest from all savings is auto-included.</p>
+            <h2 id="tax-calc-heading"><i class="fa-solid fa-calculator"></i> Income Tax Calculator</h2>
+            <p class="section-lead">Compare your tax under the old and new regime for <span id="current-fy"></span>. Interest from all savings is auto-included.</p>
             <form id="tax-form" style="margin-bottom:1.9em;max-width:470px">
                 <div style="display:flex;gap:1em;margin-bottom:2em;align-items:flex-end">
                     <label style="font-weight:600;">
@@ -78,8 +79,8 @@
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="primary-btn">Calculate Tax</button>
-                    <button type="reset" id="reset-btn" class="secondary-btn" style="margin-left:0.9em">Reset</button>
+                    <button type="submit" class="primary-btn"><i class="fa-solid fa-equals"></i> Calculate Tax</button>
+                    <button type="reset" id="reset-btn" class="secondary-btn" style="margin-left:0.9em"><i class="fa-solid fa-broom"></i> Reset</button>
                 </div>
             </form>
             <div style="margin-top:2.1em" id="tax-results-area"></div>

@@ -10,8 +10,8 @@ const nextMaturityEl = document.getElementById("person-next-maturity");
 const fySelect = document.getElementById("fy-select");
 const fyTableBody = document.querySelector("#fy-events-table tbody");
 const fyTotalCell = document.getElementById("fy-total");
-let typeChart;
-let timelineChart;
+let fyInvestmentChart;
+let fyInterestChart;
 
 // Table sorting
 let savingsSort = {col: 0, dir: 1};
@@ -179,6 +179,135 @@ function renderFyEvents(options = { rebuildOptions: false }) {
     }
     const total = filtered.reduce((s, ev) => s + Number(ev.amount || 0), 0);
     fyTotalCell.textContent = formatCurrency(total);
+    renderFyCharts();
+}
+
+function renderFyCharts() {
+    const person = getQueryPerson();
+    const personSavings = getSavingsByPerson(person);
+    const allEvents = FY.generateAllInterestEvents(personSavings);
+    
+    // Group by FY - Investment: based on investment date, Interest: based on interest event date
+    const fyMap = new Map();
+    
+    // First, add investments by their investment date FY
+    personSavings.forEach(saving => {
+        if (saving.investmentDate) {
+            const fyLabel = FY.getFyBoundsForDate(saving.investmentDate).label;
+            if (!fyMap.has(fyLabel)) {
+                fyMap.set(fyLabel, { investment: 0, interest: 0 });
+            }
+            fyMap.get(fyLabel).investment += Number(saving.amount || 0);
+        }
+    });
+    
+    // Then, add interest by interest event date FY
+    allEvents.forEach(ev => {
+        const fyLabel = FY.getFyBoundsForDate(ev.date).label;
+        if (!fyMap.has(fyLabel)) {
+            fyMap.set(fyLabel, { investment: 0, interest: 0 });
+        }
+        const saving = personSavings.find(s => s.id === ev.savingId);
+        if (saving) {
+            const entry = fyMap.get(fyLabel);
+            // Interest: sum of interest amounts (normalize quarterly to annual)
+            let interestAmt = Number(ev.amount || 0);
+            if (saving.interestType === 'Quarterly') interestAmt *= 4;
+            entry.interest += interestAmt;
+        }
+    });
+    
+    const fyLabels = Array.from(fyMap.keys()).sort();
+    const investmentData = fyLabels.map(fy => fyMap.get(fy).investment);
+    const interestData = fyLabels.map(fy => fyMap.get(fy).interest);
+    
+    // Render Investment Chart
+    const invCanvas = document.getElementById("fy-investment-chart");
+    if (invCanvas) {
+        const invCtx = invCanvas.getContext("2d");
+        const invData = {
+            labels: fyLabels.length > 0 ? fyLabels : ["No data"],
+            datasets: [{
+                label: "Investment by FY",
+                data: fyLabels.length > 0 ? investmentData : [0],
+                backgroundColor: "rgba(37, 99, 235, 0.5)",
+                borderColor: "#2563eb",
+                borderWidth: 2,
+            }]
+        };
+        if (fyInvestmentChart) {
+            fyInvestmentChart.data = invData;
+            fyInvestmentChart.update();
+        } else {
+            fyInvestmentChart = new Chart(invCtx, {
+                type: "bar",
+                data: invData,
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: (value) => formatCurrency(value),
+                            },
+                        },
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label(context) {
+                                    return formatCurrency(context.parsed.y);
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+    }
+    
+    // Render Interest Chart
+    const intCanvas = document.getElementById("fy-interest-chart");
+    if (intCanvas) {
+        const intCtx = intCanvas.getContext("2d");
+        const intData = {
+            labels: fyLabels.length > 0 ? fyLabels : ["No data"],
+            datasets: [{
+                label: "Interest by FY",
+                data: fyLabels.length > 0 ? interestData : [0],
+                backgroundColor: "rgba(34, 197, 94, 0.5)",
+                borderColor: "#22c55e",
+                borderWidth: 2,
+            }]
+        };
+        if (fyInterestChart) {
+            fyInterestChart.data = intData;
+            fyInterestChart.update();
+        } else {
+            fyInterestChart = new Chart(intCtx, {
+                type: "bar",
+                data: intData,
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: (value) => formatCurrency(value),
+                            },
+                        },
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label(context) {
+                                    return formatCurrency(context.parsed.y);
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+    }
 }
 
 fySelect?.addEventListener("change", () => {
@@ -189,11 +318,13 @@ fySelect?.addEventListener("change", () => {
 listenToStorageChanges(() => {
     renderSavings();
     renderFyEvents({ rebuildOptions: true });
+    renderFyCharts();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
     renderSavings();
     renderFyEvents({ rebuildOptions: true });
+    renderFyCharts();
     const yearEl = document.querySelector("#copyright-year");
     if (yearEl) yearEl.textContent = new Date().getFullYear();
 });

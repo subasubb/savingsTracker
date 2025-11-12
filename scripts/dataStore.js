@@ -8,35 +8,35 @@ function generateId() {
     return `saving-${Math.random().toString(36).slice(2, 11)}`;
 }
 
-const DEFAULT_SAVINGS = [
-    {
-        id: generateId(),
-        investmentDate: new Date().toISOString().slice(0, 10),
-        savingType: "Emergency Fund",
-        amount: 5000,
-        interest: 3.1,
-        maturityDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 90).toISOString().slice(0, 10),
-        person: "Person 1",
-        createdAt: new Date().toISOString(),
-    },
-    {
-        id: generateId(),
-        investmentDate: new Date().toISOString().slice(0, 10),
-        savingType: "Fixed Deposit",
-        amount: 15000,
-        interest: 6.5,
-        maturityDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365).toISOString().slice(0, 10),
-        person: "Person 1",
-        createdAt: new Date().toISOString(),
-    },
-];
+// const DEFAULT_SAVINGS = [
+//     {
+//         id: generateId(),
+//         investmentDate: new Date().toISOString().slice(0, 10),
+//         savingType: "Emergency Fund",
+//         amount: 5000,
+//         interest: 3.1,
+//         maturityDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 90).toISOString().slice(0, 10),
+//         person: "Person 1",
+//         createdAt: new Date().toISOString(),
+//     },
+//     {
+//         id: generateId(),
+//         investmentDate: new Date().toISOString().slice(0, 10),
+//         savingType: "Fixed Deposit",
+//         amount: 15000,
+//         interest: 6.5,
+//         maturityDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 365).toISOString().slice(0, 10),
+//         person: "Person 1",
+//         createdAt: new Date().toISOString(),
+//     },
+// ];
 
 function readStore() {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SAVINGS));
-        return [...DEFAULT_SAVINGS];
-    }
+    // if (!raw) {
+    //     localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SAVINGS));
+    //     return [...DEFAULT_SAVINGS];
+    // }
     try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {

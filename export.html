@@ -6,17 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Export • Savings Tracker</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
 <body>
     <header class="site-header">
         <h1>Savings Tracker</h1>
         <nav class="site-nav">
-            <a href="index.html">Overview</a>
-            <a href="manage.html">Manage</a>
-            <a href="details.html">Savings Summary</a>
-            <a href="tax.html">Tax Calculator</a>
-            <a href="export.html" aria-current="page">Export</a>
-            <a href="sync.html">Sync Data</a>
+            <a href="index.html"><i class="fa-solid fa-home"></i> Overview</a>
+            <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
+            <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
+            <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
+            <a href="export.html" aria-current="page"><i class="fa-solid fa-file-export"></i> Export</a>
+            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
         </nav>
     </header>
 
@@ -26,7 +27,7 @@
             <p class="section-lead">Download your savings data as CSV, Excel, or PDF to share or back it up.</p>
 
             <div class="export-actions">
-                <button id="download-csv" class="primary-btn">Download CSV</button>
+                <button id="download-csv" class="primary-btn"><i class="fa-solid fa-download"></i> Download CSV</button>
             </div>
 
             <div class="export-preview" aria-live="polite" style="margin-top:2.0em;">
