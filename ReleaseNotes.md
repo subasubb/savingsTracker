@@ -1,5 +1,8 @@
 # Release Notes
 
+## *v2.3.1*
+- Bug Fixes
+
 ## *v2.3.0*
 - Added comparison graph for Investment and Interest
 - Add/Remove custom names, saving types, and interest types directly in the Manage form.
