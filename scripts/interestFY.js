@@ -48,6 +48,54 @@ function generateInterestEventsForSaving(saving) {
     const maturity = saving.maturityDate;
     if (!maturity) return [];
 
+    if(saving.savingType === 'SCSS' && saving.interestType === 'Quarterly') {
+        const quarters = [
+            { month: 0, day: 1 },   // Jan 1
+            { month: 3, day: 1 },   // Apr 1
+            { month: 6, day: 1 },   // Jul 1
+            { month: 9, day: 1 }    // Oct 1
+        ];
+        let events = [];
+        let cur = new Date(investmentDate);
+        let mat = new Date(maturity);
+        function nextQuarterStart(d) {
+            for (const q of quarters) {
+                let qDate = new Date(Date.UTC(d.getUTCFullYear(), q.month, q.day));
+                if (qDate > d) return qDate;
+            }
+            return new Date(Date.UTC(d.getUTCFullYear()+1, 0, 1));
+        }
+        let first = true;
+        while (cur < mat) {
+            let end = nextQuarterStart(cur);
+            if (end > mat) end = mat;
+            let interest = Number(saving.interest) || 0;
+            let qInterest;
+            if (first) {
+                let quarterly = interest / 4;
+                let monthly = quarterly / 3;
+                let investDay = cur.getUTCDate();
+                let investMonth = cur.getUTCMonth();
+                let investYear = cur.getUTCFullYear();
+                let lastDay = new Date(Date.UTC(investYear, investMonth+1, 0)).getUTCDate();
+                let daysHeld = lastDay - investDay + 1;
+                let dayInterest = monthly / lastDay;
+                qInterest = Math.round(dayInterest * daysHeld);
+                first = false;
+            } else {
+                qInterest = Math.round(interest/4);
+            }
+            events.push({
+                date: end.toISOString().slice(0,10),
+                amount: qInterest,
+                savingId: saving.id,
+                savingType: saving.savingType,
+            });
+            cur = end;
+        }
+        return events;
+    }
+    // Default (annual interest, old products, etc)
     const events = [];
     let yearIndex = 1;
     while (true) {

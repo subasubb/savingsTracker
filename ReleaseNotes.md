@@ -1,5 +1,17 @@
 # Release Notes
 
+## *v2.4.3*
+- Added Expand/Collapse option for Savings summary 
+- Added Top button in savings summary
+- Fixed minor issues
+- Improved UI
+
+## *v2.4.2*
+- Fixed SCSS interest calculation
+- Fixed tax calculation issue
+- Fixed alignment issue
+- Added tax calculation Breakdown
+
 ## *v2.4.1*
 - Bug fixes and UI Improved
 - Customise graph type and color in settings
@@ -27,6 +39,7 @@
 ## *v2.1.0*
 - Maturity date alerts with dismissable flash messages
 - Bug fixes and performance Improvement
+- Added Icons for menus
 
 ## *v2.0.0*
  - Tax calculation (old/new regime) integrated and results table

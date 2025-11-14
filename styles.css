@@ -23,6 +23,51 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    background: var(--color-bg);
+    color: var(--color-secondary);
+}
+
+select,
+input,
+textarea {
+  background: var(--input-bg, #f7f9fc);
+  color: var(--input-fg, #0f172a);
+  border: 1px solid var(--input-border, #cbd5e1);
+  border-radius: 6px;
+}
+select:focus,
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--color-primary);
+  background: var(--input-bg, #f0f5ff);
+}
+
+/* For dark mode, highlight selected option */
+select option:checked {
+  background: #334155;
+  color: #fff;
+}
+
+/* Tax summary card gradient in dark mode */
+[data-theme="dark"] .summary-table-section,
+html[data-theme="dark"] .summary-table-section {
+  background: linear-gradient(135deg, #223049 70%, #2d77ad 100%);
+  color: #e2e8f0;
+  box-shadow: 0 2px 22px -10px #121b2a6a;
+}
+
+[data-theme="dark"] .summary-table th,
+[data-theme="dark"] .summary-table td {
+  color: #f1f7ff;
+}
+
+/* Live chart color previews always visible as swatches */
+.color-preview {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-border);
+  display: inline-block;
 }
 
 .site-header {
@@ -377,17 +422,21 @@ th.sort-desc::after {
 }
 
 /* ==== Summary Results Table & Section ==== */
+/* Remove dark mode. Always use light theme/backgrounds. */
+/* Card gradients can remain for summary-table-section, but make sure backgrounds are always light. */
 .summary-table-section {
   margin-bottom: 2.3em;
-  background: var(--color-surface);
-  border-radius: 1.2em;
+  background: linear-gradient(135deg, #f7f9fc 70%, #e0ebfa 100%);
+  color: var(--color-secondary);
   box-shadow: 0 2px 16px -8px #dee6ee23;
   padding: 1.4em 2em 2em;
-  max-width: 600px;
+  max-width: 940px;
+  width: 100%;
   margin-left: auto;
   margin-right: auto;
+  overflow: visible;
+  box-sizing: border-box;
 }
-
 .summary-title {
   margin-top: 0;
   margin-bottom: 1.2em;
@@ -428,6 +477,8 @@ th.sort-desc::after {
   font-weight: 500;
   padding: 0.64em 0.23em;
   border-bottom: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .deduct-break {
@@ -708,5 +759,247 @@ th.sort-desc::after {
 }
 #manage-table th, #manage-table td {
   white-space: normal;
+}
+
+/* Gradient background for summary/info tables */
+.summary-table,
+.manage-table,
+#person-table,
+#fy-events-table,
+#savings-table {
+  background: linear-gradient(120deg, #f1f5fe 65%, #e0ecfa 100%);
+  border-radius: 1.1em;
+  box-shadow: 0 2px 8px -4px #aac6e033;
+  overflow: hidden;
+}
+/* Keep background-clip and antialias for best look */
+.summary-table th,
+.summary-table td,
+.manage-table th,
+.manage-table td,
+#person-table th,
+#person-table td,
+#fy-events-table th,
+#fy-events-table td,
+#savings-table th,
+#savings-table td {
+  background: transparent;
+  border-bottom: 1.5px solid var(--color-border);
+}
+
+.custom-theme-fields {
+  display: none;
+  margin-top: 1.2em;
+  gap: 1rem;
+}
+.custom-theme-fields.active {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.custom-theme-fields label span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.custom-theme-fields .color-preview {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.2);
+  display: inline-block;
+}
+
+/* Table borders and corners smooth */
+.summary-table {
+  border-radius: 22px !important;
+  box-shadow: 0 2px 14px -7px #b0cae033;
+  border: none;
+  overflow: visible;
+}
+.manage-table, #person-table, #fy-events-table, #savings-table, .breakdown-table {
+  border-radius: 0 !important;
+  border: none;
+  box-shadow: 0 1.5px 10px -6px #aac6e033;
+  overflow: visible;
+}
+.summary-table th, .summary-table td, .manage-table th, .manage-table td, #person-table th, #person-table td, #fy-events-table th, #fy-events-table td, #savings-table th, #savings-table td, .breakdown-table th, .breakdown-table td {
+  border-bottom: 1px solid #e3eaf2;
+  border-radius: 8px;
+}
+.breakdown-tables-container {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2.2em;
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow-x: visible !important;
+}
+.breakdown-table {
+  min-width: 320px;
+  flex: 1 1 320px;
+  margin: 0;
+  background: linear-gradient(120deg, #f1f5fe 65%, #e0ecfa 100%);
+  border-radius: 0 !important;
+  box-shadow: 0 1.5px 10px -6px #aac6e044;
+  border: none;
+  overflow: visible !important;
+}
+.breakdown-table th, .breakdown-table td {
+  border-radius: 8px;
+  border-bottom: 1px solid #e3eaf2;
+}
+
+#person-table {
+  table-layout: auto;
+  width: 100%;
+}
+#person-table th, #person-table td {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.responsive-table {
+  width: 100%;
+  box-sizing: border-box;
+  overflow: visible !important;
+}
+.summary-table {
+  border-radius: 22px !important;
+}
+
+#totals-summary {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 580px;
+  gap: 2.1em;
+  padding: 0.65em 1.5em 0.4em 1.5em;
+  margin: 0.2em auto 0.9em auto;
+  min-height: 3em;
+  background: linear-gradient(120deg, #e0e7ff 75%, #fff3d6 100%);
+  border-radius: 0.7em;
+  box-shadow: 0 2px 9px -5px #cdd3de77;
+  font-size: 1.05em;
+  line-height: 1.28em;
+  text-align: center;
+  transition: box-shadow 0.17s, background 0.13s;
+}
+#totals-summary span {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  white-space: nowrap;
+  font-weight: 600;
+}
+#totals-summary span:nth-child(1) {
+  color: #2563eb;
+}
+#totals-summary span:nth-child(2) {
+  color: #16a34a;
+}
+
+@media (max-width: 600px) {
+  #totals-summary {
+    max-width: 100vw;
+    font-size: 0.99em;
+    padding: 0.43em 0.05em 0.15em 0.05em;
+    gap: 0.7em;
+  }
+}
+.summary-person-list {
+  list-style: none;
+  margin: 0 0 1.6em 0;
+  padding: 0;
+  width: 100%;
+  max-width: none;
+}
+.person-summary-accordion {
+  border-radius: 0.6em;
+  box-shadow: 0 1.5px 7px -4px #d7daef33;
+  margin: 0.23em 0 0.9em 0;
+  background: #f4f7fe;
+  overflow: hidden;
+}
+.person-summary-header {
+  padding: 0.73em 1.6em;
+  font-size: 1.09em;
+  font-weight: 600;
+  cursor: pointer;
+  background: #e6edff;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  transition: background 0.14s;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.65em;
+}
+.person-summary-header .accordion-icon {
+  font-size: 1rem;
+  color: #2563eb;
+  transition: transform 0.2s ease;
+}
+.person-summary-accordion.open .person-summary-header {
+  background: #e0eafd;
+}
+.person-summary-accordion.open .accordion-icon {
+  transform: rotate(180deg);
+}
+.person-summary-details {
+  padding: 0.95em 1.2em 1.5em 1.2em;
+  border-top: 1px solid #dde4f0;
+  background: #fbfcff;
+  display: none;
+  animation: fadeIn 0.23s;
+  width: 100%;
+}
+.person-summary-details .responsive-table {
+  margin-right: 0;
+}
+.person-summary-accordion.open .person-summary-details {
+  display: block;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (max-width: 600px) {
+  .person-summary-details {
+    padding: 0.75em 0.4em 1.2em 0.4em;
+  }
+}
+
+.scroll-top-btn {
+  position: fixed;
+  bottom: 2rem;
+  right: 1.4rem;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: #2563eb;
+  color: #fff;
+  box-shadow: 0 10px 20px -12px rgba(37,99,235,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+  z-index: 30;
+}
+.scroll-top-btn.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.scroll-top-btn:not(.show) {
+  transform: translateY(10px);
 }
 

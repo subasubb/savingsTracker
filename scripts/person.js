@@ -185,7 +185,7 @@ function renderFyEvents(options = { rebuildOptions: false }) {
             if (ix === fySort.col) th.classList.add(fySort.dir===1?'sort-asc':'sort-desc');
         });
     }
-    const total = filtered.reduce((s, ev) => s + Number(ev.amount || 0), 0);
+    const total = augmented.reduce((s, ev) => s + Number(ev._normalizedAmount || 0), 0);
     fyTotalCell.textContent = formatCurrency(total);
     renderFyCharts();
 }

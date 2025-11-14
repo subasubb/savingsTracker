@@ -29,7 +29,7 @@
                     <label style="font-weight:600;">
                         <span>Name</span>
                         <select id="tax-person" class="combo-style" style="min-width:148px;">
-                            <option value="All">All</option>
+                            <option value="" selected disabled>Select person...</option>
                             <option value="Abi">Abi</option>
                             <option value="Banumathi">Banumathi</option>
                             <option value="Subash">Subash</option>
@@ -46,7 +46,7 @@
                         </label>
                         <label>
                             <span>Interest from Investments (App)</span>
-                            <input type="number" min="0" step="0.01" id="fy-interest" name="fyInterest" style="background:#ebf4ff;font-weight:600">
+                            <input type="number" min="0" step="0.01" id="fy-interest" name="fyInterest" style="background:#ebf4ff;font-weight:600" value="">
                         </label>
                         <label>
                             <span>Other Interest Income</span>
@@ -80,8 +80,9 @@
                     </div>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="primary-btn"><i class="fa-solid fa-equals"></i> Calculate Tax</button>
-                    <button type="reset" id="reset-btn" class="secondary-btn" style="margin-left:0.9em"><i class="fa-solid fa-broom"></i> Reset</button>
+                    <button type="submit" class="primary-btn">Calculate Tax</button>
+                    <button type="reset" id="reset-btn" class="secondary-btn" style="margin-left:0.9em">Reset</button>
+                    <button type="button" id="suggest-investment" class="secondary-btn"><i class="fa-solid fa-lightbulb"></i> Helper</button>
                 </div>
             </form>
             <div style="margin-top:2.1em" id="tax-results-area"></div>
@@ -90,6 +91,7 @@
     <footer class="site-footer">
         <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
     </footer>
+    <script src="scripts/theme.js"></script>
     <script src="scripts/utils.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/interestFY.js"></script>

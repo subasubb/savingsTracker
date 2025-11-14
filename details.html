@@ -21,15 +21,17 @@
         </nav>
     </header>
     <main class="content">
-        <h2 style="margin-bottom: 2.2em;"><i class="fa-solid fa-users"></i> Family Savings Summary</h2>
-        <div id="totals-summary" style="margin-bottom:2.8em;"></div>
-        <div id="summary-root">
-            <!-- Sections rendered by details.js -->
-        </div>
+        <h2 style="margin-bottom: 0.9em; margin-top: 0.25em;"><i class="fa-solid fa-users"></i> Family Savings Summary</h2>
+        <div id="totals-summary"></div>
+        <ul class="summary-person-list" id="summary-person-list"></ul><!-- Sections render inside accordion list -->
+        <button id="scroll-top-btn" class="scroll-top-btn" aria-label="Back to top">
+            <i class="fa-solid fa-arrow-up"></i>
+        </button>
     </main>
     <footer class="site-footer">
         <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
     </footer>
+    <script src="scripts/theme.js"></script>
     <script src="scripts/utils.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/interestFY.js"></script>

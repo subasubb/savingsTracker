@@ -11,7 +11,7 @@
     <header class="site-header">
         <h1>Savings Tracker</h1>
         <nav class="site-nav">
-            <a href="index.html"><i class="fa-solid fa-home"></i> Overview</a>
+            <a href="index.html"><i class="fa-solid fa-home"></i> Home</a>
             <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
             <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
             <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
@@ -74,11 +74,11 @@
                         </select>
                     </label>
                     <label>
-                        <span>Primary chart color <small id="color1-text" style="color:#64748b"></small></span>
+                        <span>Primary chart color <span class="color-preview" id="chart-preview-1"></span></span>
                         <input type="color" id="setting-chart-color-1" value="#2563eb">
                     </label>
                     <label>
-                        <span>Secondary chart color <small id="color2-text" style="color:#64748b"></small></span>
+                        <span>Secondary chart color <span class="color-preview" id="chart-preview-2"></span></span>
                         <input type="color" id="setting-chart-color-2" value="#22c55e">
                     </label>
                 </div>
@@ -93,6 +93,7 @@
     <footer class="site-footer">
         <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
     </footer>
+    <script src="scripts/theme.js"></script>
     <script>
     (function(){
         const matDaysEl = document.getElementById('setting-maturity-days');
@@ -105,11 +106,28 @@
         const typeIntEl = document.getElementById('setting-chart-type-interest');
         const color1El = document.getElementById('setting-chart-color-1');
         const color2El = document.getElementById('setting-chart-color-2');
-        const color1Text = document.getElementById('color1-text');
-        const color2Text = document.getElementById('color2-text');
+        const chartPreview1 = document.getElementById('chart-preview-1');
+        const chartPreview2 = document.getElementById('chart-preview-2');
         const form = document.getElementById('settings-form');
         const resetBtn = document.getElementById('settings-reset');
         const feedback = document.getElementById('settings-feedback');
+
+        const themeDefaults = (window.Theme && window.Theme.defaults) || {
+            light: {
+                '--color-primary': '#2563eb',
+                '--color-primary-foreground': '#ffffff',
+                '--color-secondary': '#0f172a',
+                '--color-muted': '#64748b',
+                '--color-border': '#d4dbe5',
+                '--color-bg': '#f8fafc',
+                '--color-surface': '#ffffff'
+            }
+        };
+
+        function setPreview(el, color){
+            if (el) el.style.backgroundColor = color;
+        }
+
         function load(){
             const mdays = Number(localStorage.getItem('maturity_alert_days'));
             const idays = Number(localStorage.getItem('interest_alert_days'));
@@ -121,6 +139,11 @@
             const tInt = localStorage.getItem('chart_type_interest') || '';
             const c1 = localStorage.getItem('chart_color_1') || '';
             const c2 = localStorage.getItem('chart_color_2') || '';
+            if (c1) color1El.value = c1;
+            if (c2) color2El.value = c2;
+            setPreview(chartPreview1, color1El.value);
+            setPreview(chartPreview2, color2El.value);
+
             matDaysEl.value = Number.isFinite(mdays) && mdays>0 ? String(mdays) : '';
             intDaysEl.value = Number.isFinite(idays) && idays>0 ? String(idays) : '';
             toastSEl.value = Number.isFinite(toastS) && toastS>0 ? String(toastS) : '';
@@ -129,11 +152,8 @@
             scssEl.value = scss === null ? '1' : (scss==='1'||scss==='true'? '1':'0');
             if (tInv) typeInvEl.value = tInv;
             if (tInt) typeIntEl.value = tInt;
-            if (c1) color1El.value = c1;
-            if (c2) color2El.value = c2;
-            color1Text.textContent = `(${color1El.value.toUpperCase()})`;
-            color2Text.textContent = `(${color2El.value.toUpperCase()})`;
         }
+
         function save(){
             const md = Number(matDaysEl.value);
             const id = Number(intDaysEl.value);
@@ -155,19 +175,23 @@
             localStorage.setItem('chart_type_interest', tInt);
             localStorage.setItem('chart_color_1', c1);
             localStorage.setItem('chart_color_2', c2);
-            color1Text.textContent = `(${c1.toUpperCase()})`;
-            color2Text.textContent = `(${c2.toUpperCase()})`;
+            setPreview(chartPreview1, c1);
+            setPreview(chartPreview2, c2);
+            window.Theme && window.Theme.applyTheme();
             feedback.textContent = 'Settings saved.';
         }
+
         function reset(){
             ['maturity_alert_days','interest_alert_days','alert_toast_s','alert_max','alerts_enabled','scss_quarterly','chart_type_invest','chart_type_interest','chart_color_1','chart_color_2'].forEach(k=>localStorage.removeItem(k));
             load();
+            window.Theme && window.Theme.applyTheme();
             feedback.textContent = 'Settings reset to defaults.';
         }
+
         form.addEventListener('submit', (e)=>{ e.preventDefault(); save(); });
         resetBtn.addEventListener('click', reset);
-        color1El.addEventListener('input', ()=>{ color1Text.textContent = `(${color1El.value.toUpperCase()})`; });
-        color2El.addEventListener('input', ()=>{ color2Text.textContent = `(${color2El.value.toUpperCase()})`; });
+        color1El.addEventListener('input', ()=>{ setPreview(chartPreview1, color1El.value); });
+        color2El.addEventListener('input', ()=>{ setPreview(chartPreview2, color2El.value); });
         load();
         const yearEl = document.getElementById('copyright-year');
         if (yearEl) yearEl.textContent = new Date().getFullYear();

@@ -5,6 +5,17 @@ const FY = window.InterestFY;
 const NAMES = ["Abi", "Banumathi", "Subash", "Subbaian"];
 const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType", "investmentDate", "maturityDate", "status"];
 const FY_COLS = ["date", "savingType", "interestType", "interest"];
+let currentPersonOrder = [];
+
+function getPersonNames() {
+    if (window.SavingsStore && typeof window.SavingsStore.getUniquePeople === 'function') {
+        const unique = window.SavingsStore.getUniquePeople();
+        if (Array.isArray(unique) && unique.length) {
+            return [...unique].sort((a, b) => a.localeCompare(b));
+        }
+    }
+    return [...NAMES].sort((a, b) => a.localeCompare(b));
+}
 
 function createSection(person) {
     const outer = document.createElement("section");
@@ -212,45 +223,100 @@ function renderSection(person) {
 }
 
 function renderFamilyTotals() {
+    const box = document.getElementById('totals-summary');
+    if (!box) return;
     const todayISO = new Date().toISOString().slice(0,10);
-    let totalInvestment = 0, totalAnnualInterest = 0;
-    NAMES.forEach(name => {
+    let totalInvestment = 0;
+    let totalAnnualInterest = 0;
+    const people = getPersonNames();
+
+    people.forEach(name => {
         const savings = getSavingsByPerson(name);
         savings.forEach(s => {
-            if (s.maturityDate >= todayISO) {
-                totalInvestment += Number(s.amount || 0);
+            const amount = Number(s.amount || 0);
+            if (!s.maturityDate || s.maturityDate >= todayISO) {
+                totalInvestment += amount;
             }
         });
-        FY.generateAllInterestEvents(savings).forEach(ev => {
-            const s = savings.find(x => x.id === ev.savingId);
-            if (s && s.maturityDate >= todayISO) {
+        const events = FY.generateAllInterestEvents(savings);
+        events.forEach(ev => {
+            const saving = savings.find(x => x.id === ev.savingId);
+            if (!saving) return;
+            if (!saving.maturityDate || saving.maturityDate >= todayISO) {
                 let amt = Number(ev.amount || 0);
-                if (s.interestType === 'Quarterly') amt *= 4;
+                if ((saving.interestType || '').toLowerCase() === 'quarterly') {
+                    amt *= 4;
+                }
                 totalAnnualInterest += amt;
             }
         });
     });
-    const box = document.getElementById('totals-summary');
-    if (!box) return;
+
     box.innerHTML = `
-        <div style="background:#f3f6fa;padding:1.6em 2.2em 1.6em 2.2em;border-radius:1.5em;box-shadow:0 5px 22px -9px #dbeeff1a;max-width: 510px; margin: auto auto 1.4em auto;font-size:1.18em;">
-            <div><span style="font-weight:600;color:#0ea5e9">Total Active Investment:</span> <span>${formatCurrency(totalInvestment)}</span></div>
-            <div style="margin-top:0.6em;"><span style="font-weight:600;color:#16a34a">Total Annualized Interest (Active):</span> <span>${formatCurrency(totalAnnualInterest)}</span></div>
-        </div>
+        <span><b>Active Principal</b> ${formatCurrency(totalInvestment)}</span>
+        <span><b>Annual Interest</b> ${formatCurrency(totalAnnualInterest)}</span>
     `;
 }
 
-// Mount all sections
-const root = document.getElementById('summary-root');
+function buildPersonAccordions() {
+    const list = document.getElementById('summary-person-list');
+    if (!list) return;
+    list.innerHTML = '';
+    const people = getPersonNames();
+
+    people.forEach(person => {
+        const li = document.createElement('li');
+        li.className = 'person-summary-accordion';
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'person-summary-header';
+        head.innerHTML = `<span class="person-name-label"><i class="fa-solid fa-user"></i> ${person}</span><i class="fa-solid fa-chevron-down accordion-icon"></i>`;
+        head.addEventListener('click', () => {
+            li.classList.toggle('open');
+        });
+        li.appendChild(head);
+
+        const details = document.createElement('div');
+        details.className = 'person-summary-details';
+        const sec = createSection(person);
+        sec.id = `section-${person}`;
+        details.appendChild(sec);
+        li.appendChild(details);
+        list.appendChild(li);
+
+        renderSection(person);
+    });
+    currentPersonOrder = people.slice();
+}
+
+function initScrollTopButton() {
+    const btn = document.getElementById('scroll-top-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 320) {
+            btn.classList.add('show');
+        } else {
+            btn.classList.remove('show');
+        }
+    });
+}
+
 renderFamilyTotals();
-[...NAMES].sort((a,b)=>a.localeCompare(b)).forEach(person => {
-    const sec = createSection(person);
-    sec.id = `section-${person}`;
-    root.appendChild(sec);
-    renderSection(person);
-});
+buildPersonAccordions();
+initScrollTopButton();
 // copyright year
 const yearEl = document.getElementById("copyright-year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
-window.SavingsStore.listenToStorageChanges(()=>renderFamilyTotals());
+window.SavingsStore.listenToStorageChanges(()=>{
+    renderFamilyTotals();
+    const names = getPersonNames();
+    if (names.length !== currentPersonOrder.length || names.some((n, idx) => n !== currentPersonOrder[idx])) {
+        buildPersonAccordions();
+    } else {
+        names.forEach(renderSection);
+    }
+});
 })();
