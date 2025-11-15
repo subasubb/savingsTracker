@@ -1003,3 +1003,70 @@ th.sort-desc::after {
   transform: translateY(10px);
 }
 
+/* Modern switch for settings: visually appealing and accessible */
+.switch-label {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  user-select: none;
+  cursor: pointer;
+  font-size: 1.01em;
+}
+.switch-label input[type="checkbox"] {
+  appearance: none;
+  width: 40px;
+  height: 22px;
+  background: #cfd8dc;
+  border-radius: 12px;
+  position: relative;
+  outline: none;
+  transition: background 0.18s;
+  vertical-align: middle;
+  cursor: pointer;
+  margin-right: -35px; /* visually group with .switch-slider */
+}
+.switch-label input[type="checkbox"]:checked {
+  background: var(--color-primary, #2563eb);
+}
+.switch-label .switch-slider {
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  background: transparent;
+  border-radius: 11px;
+  position: relative;
+  pointer-events: none;
+}
+.switch-label input[type="checkbox"]::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  left: 3px;
+  top: 2px;
+  box-shadow: 0 1px 5px #0002;
+  transition: left 0.17s, background 0.18s;
+}
+.switch-label input[type="checkbox"]:checked::before {
+  left: 19px;
+  background: #f8fafc;
+}
+.switch-label input[type="checkbox"]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Disabled (readonly/disabled) alert field styling */
+.input-disabled,
+input[readonly],
+input:disabled {
+  background: #f1f5f9 !important;
+  color: #9ca3af !important;
+  opacity: 0.66;
+  cursor: not-allowed;
+  border-color: #d1d5db !important;
+}
+

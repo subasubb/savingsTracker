@@ -14,11 +14,11 @@
     const dedOtherEl = document.getElementById('ded-other');
     const suggestBtn = document.getElementById('suggest-investment');
     let breakdownVisible = false;
-
+    
     function getCurrentFyLabel() {
         return window.InterestFY.getCurrentFyLabel();
     }
-
+    
     function getCurrentFyInterest(person) {
         const { getSavingsByPerson, getUniquePeople } = window.SavingsStore;
         const FY = window.InterestFY;
@@ -58,7 +58,7 @@
             return acc;
         }, { total: 0, active: 0 });
     }
-
+    
     const NEW_SLABS = [
       { upto: 300000, rate: 0 },
       { upto: 600000, rate: 0.05 },
@@ -67,7 +67,7 @@
       { upto: 1500000, rate: 0.20 },
       { upto: Infinity, rate: 0.30 }
     ];
-
+    
     function calcTaxNewRegime(gross) {
         const newRegimeStdDed = 75000;
         let rem = gross - newRegimeStdDed;
@@ -83,14 +83,14 @@
         if (gross <= 700000) tax = 0;
         return Math.round(tax);
     }
-
+    
     const OLD_SLABS = [
         {upto: 250000, rate: 0},
         {upto: 500000, rate: 0.05},
         {upto: 1000000, rate: 0.20},
         {upto: Infinity, rate: 0.30}
     ];
-
+    
     function calcTaxOldRegime(totalIncome) {
         let taxable = totalIncome - 50000;
         if (taxable < 0) taxable = 0;
@@ -107,7 +107,7 @@
         if (taxable <= 500000) tax = 0;
         return Math.round(tax);
     }
-
+    
     function gatherInputs(){
         return {
             income: Number(salaryEl.value)||0,
@@ -301,7 +301,7 @@
               </tbody>
             </table>
           </section>
-
+    
           <section class="summary-table-section" style="margin-top:2.5em">
             <h3 class="summary-title">Tax Calculation Result <span class="summary-caption">(including 4% Cess)</span></h3>
             <table class="summary-table regime-comp-table">
@@ -479,7 +479,7 @@
             if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
     }
-
+    
     form.onsubmit = function(e){
         e.preventDefault();
         const inputs = gatherInputs();
@@ -588,6 +588,6 @@
             window.SavingsStore.listenToStorageChanges(()=>autofillFy(personSel ? personSel.value : 'All'));
         }
     });
-
-})();
+    
+    })();
     
