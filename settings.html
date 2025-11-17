@@ -26,10 +26,9 @@
             <form id="settings-form">
                 <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
                     <!-- Modern Enable Alerts Switch at the top -->
-                    <label class="switch-label" style="grid-column: 1 / span 2; display:flex; align-items:center; gap:1em;">
+                    <label class="switch-label" style="grid-column: 1 / span 2;">
                         <span>Enable alerts</span>
                         <input type="checkbox" id="setting-alert-enabled-switch" />
-                        <span class="switch-slider" aria-hidden="true"></span>
                     </label>
                     <label>
                         <span>Maturity alert window (days)</span>
@@ -89,10 +88,7 @@
             <p class="form-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
         </section>
     </main>
-    <footer class="site-footer">
-        <small>&copy; <span id="copyright-year"></span> Savings Tracker</small>
-    </footer>
-    <script src="scripts/theme.js"></script>
+
     <script>
     (function(){
         const matDaysEl = document.getElementById('setting-maturity-days');
@@ -122,18 +118,6 @@
                 }
             });
         }
-
-        const themeDefaults = (window.Theme && window.Theme.defaults) || {
-            light: {
-                '--color-primary': '#2563eb',
-                '--color-primary-foreground': '#ffffff',
-                '--color-secondary': '#0f172a',
-                '--color-muted': '#64748b',
-                '--color-border': '#d4dbe5',
-                '--color-bg': '#f8fafc',
-                '--color-surface': '#ffffff'
-            }
-        };
 
         function setPreview(el, color){
             if (el) el.style.backgroundColor = color;
@@ -189,14 +173,12 @@
             localStorage.setItem('chart_color_2', c2);
             setPreview(chartPreview1, c1);
             setPreview(chartPreview2, c2);
-            window.Theme && window.Theme.applyTheme();
             feedback.textContent = 'Settings saved.';
         }
 
         function reset(){
             ['maturity_alert_days','interest_alert_days','alert_toast_s','alert_max','alerts_enabled','scss_quarterly','chart_type_invest','chart_type_interest','chart_color_1','chart_color_2'].forEach(k=>localStorage.removeItem(k));
             load();
-            window.Theme && window.Theme.applyTheme();
             feedback.textContent = 'Settings reset to defaults.';
         }
 

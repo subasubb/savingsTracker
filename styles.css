@@ -1,5 +1,4 @@
 :root {
-    color-scheme: light;
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.5;
     font-weight: 400;
@@ -42,23 +41,10 @@ textarea:focus {
   background: var(--input-bg, #f0f5ff);
 }
 
-/* For dark mode, highlight selected option */
+/* For selected option */
 select option:checked {
-  background: #334155;
+  background: #2563eb;
   color: #fff;
-}
-
-/* Tax summary card gradient in dark mode */
-[data-theme="dark"] .summary-table-section,
-html[data-theme="dark"] .summary-table-section {
-  background: linear-gradient(135deg, #223049 70%, #2d77ad 100%);
-  color: #e2e8f0;
-  box-shadow: 0 2px 22px -10px #121b2a6a;
-}
-
-[data-theme="dark"] .summary-table th,
-[data-theme="dark"] .summary-table td {
-  color: #f1f7ff;
 }
 
 /* Live chart color previews always visible as swatches */
@@ -75,11 +61,12 @@ html[data-theme="dark"] .summary-table-section {
     justify-content: space-between;
     align-items: center;
     padding: 1.25rem clamp(1rem, 4vw, 3rem);
-    background: var(--color-surface);
+        background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
     position: sticky;
     top: 0;
     z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .site-header h1 {
@@ -88,40 +75,41 @@ html[data-theme="dark"] .summary-table-section {
     color: var(--color-primary);
 }
 
-.site-nav {
-    display: flex;
-    gap: 1rem;
-}
-
 .site-nav a {
     color: var(--color-secondary);
     text-decoration: none;
     font-weight: 500;
-    padding: 0.4rem 0.6rem;
-    border-radius: 0.5rem;
-    transition: background-color 0.2s ease;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.6rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 
 .site-nav a[aria-current="page"],
 .site-nav a:hover {
     background-color: rgba(37, 99, 235, 0.12);
     color: var(--color-primary);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+    transform: translateY(-1px);
 }
 
 .content {
     flex: 1;
-    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 6vw, 5rem);
+    padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 4rem);
     display: flex;
     flex-direction: column;
-    gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .hero {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(14, 116, 144, 0.1));
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(14, 116, 144, 0.06));
     padding: clamp(1.5rem, 5vw, 3rem);
     border-radius: 1.5rem;
     display: grid;
     gap: 0.75rem;
+    border: 1px solid rgba(37, 99, 235, 0.12);
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
 }
 
 .hero h2 {
@@ -155,8 +143,15 @@ html[data-theme="dark"] .summary-table-section {
     background: var(--color-surface);
     border-radius: 1.25rem;
     padding: clamp(1.25rem, 4vw, 2.5rem);
-    box-shadow: 0 15px 35px -25px rgba(15, 23, 42, 0.45);
-    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+.table-section:hover,
+.form-section:hover,
+.graph-section:hover,
+.export-section:hover {
+    box-shadow: 0 15px 40px rgba(15, 23, 42, 0.12);
 }
 
 .responsive-table {
@@ -170,19 +165,29 @@ table {
 }
 
 thead {
-    background: rgba(37, 99, 235, 0.05);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.04));
+    border-bottom: 2px solid rgba(37, 99, 235, 0.2);
 }
 
 th,
 td {
-    padding: 0.75rem 1rem;
+    padding: 0.85rem 1.1rem;
     text-align: left;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
     white-space: nowrap;
 }
 
+th {
+    font-weight: 600;
+    color: var(--color-secondary);
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+    text-transform: capitalize;
+}
+
 tbody tr:hover {
-    background: rgba(37, 99, 235, 0.06);
+    background: rgba(37, 99, 235, 0.08);
+    transition: background-color 0.15s ease;
 }
 
 .empty-row td {
@@ -204,37 +209,40 @@ tfoot tr td {
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
-    padding: 0.6rem 1.1rem;
+    padding: 0.65rem 1.2rem;
     border-radius: 0.8rem;
     border: 1px solid transparent;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    transition: all 0.2s ease;
+    font-size: 1rem;
 }
 
 .primary-btn {
-    background: var(--color-primary);
+    background: linear-gradient(135deg, var(--color-primary), #1d4ed8);
     color: var(--color-primary-foreground);
-    box-shadow: 0 12px 18px -10px rgba(37, 99, 235, 0.6);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
 }
 
 .secondary-btn {
-    background: rgba(37, 99, 235, 0.08);
+    background: rgba(37, 99, 235, 0.09);
     color: var(--color-primary);
-    border-color: rgba(37, 99, 235, 0.22);
+    border-color: rgba(37, 99, 235, 0.25);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
 }
 
 .danger-btn {
-    background: #fee2e2;
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
     color: #b91c1c;
-    border-color: rgba(248, 113, 113, 0.38);
+    border-color: rgba(248, 113, 113, 0.4);
+    box-shadow: 0 4px 12px rgba(248, 113, 113, 0.2);
 }
 
 .primary-btn:hover,
 .secondary-btn:hover,
 .danger-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 20px 25px -18px rgba(15, 23, 42, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15);
 }
 
 .primary-btn:focus-visible,
@@ -258,34 +266,38 @@ tfoot tr td {
 }
 
 .form-grid input {
-    padding: 0.65rem 0.9rem;
+    padding: 0.7rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid rgba(148, 163, 184, 0.4);
-    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.95));
     font-size: 1rem;
+    transition: all 0.2s ease;
 }
 
 .form-grid select,
 .table-actions select {
-    padding: 0.6rem 0.9rem;
+    padding: 0.65rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid rgba(148, 163, 184, 0.4);
-    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.95));
     font-size: 1rem;
     min-width: 220px;
+    transition: all 0.2s ease;
 }
 
 .form-grid select:focus,
 .table-actions select:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    background: linear-gradient(135deg, rgba(240, 245, 255, 0.98), rgba(224, 242, 254, 0.95));
 }
 
 .form-grid input:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    background: linear-gradient(135deg, rgba(240, 245, 255, 0.98), rgba(224, 242, 254, 0.95));
 }
 
 .form-actions {
@@ -322,9 +334,14 @@ tfoot tr td {
 .chart-card {
     background: var(--color-surface);
     border-radius: 1.25rem;
-    padding: 1rem 1.5rem 1.5rem;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    padding: 1.25rem 1.75rem 1.75rem;
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+}
+.chart-card:hover {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
 }
 
 .chart-card header {
@@ -342,45 +359,62 @@ tfoot tr td {
     margin-top: 0;
 }
 
-.site-footer {
-    text-align: center;
-    padding: 1.2rem;
-    border-top: 1px solid var(--color-border);
-    background: rgba(255, 255, 255, 0.9);
-}
-
 .link-button {
     background: none;
     border: none;
     color: var(--color-primary);
     cursor: pointer;
-    padding: 0;
+    padding: 0.2rem 0;
     font: inherit;
-    text-decoration: underline;
+    text-decoration: none;
+    font-weight: 550;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 2px solid transparent;
 }
-
+.link-button:hover {
+    border-bottom-color: var(--color-primary);
+    transform: translateY(-1px);
+}
 .link-button:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
 
 .status-active {
-    color: #22c55e;
-    font-weight: bold;
-    background-color: #dcfce7;
-    border-radius: 1em;
-    padding: 0.15em 0.65em;
-    font-size: 0.96em;
-    display: inline-block;
+    color: #15803d;
+    font-weight: 600;
+    background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+    border-radius: 0.8em;
+    padding: 0.25em 0.8em;
+    font-size: 0.95em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    border: 1px solid #86efac;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.2);
+    transition: all 0.2s ease;
+}
+.status-active:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
 }
 .status-inactive {
-    color: #ef4444;
-    font-weight: bold;
-    background-color: #fee2e2;
-    border-radius: 1em;
-    padding: 0.15em 0.65em;
-    font-size: 0.96em;
-    display: inline-block;
+    color: #b91c1c;
+    font-weight: 600;
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    border-radius: 0.8em;
+    padding: 0.25em 0.8em;
+    font-size: 0.95em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    border: 1px solid #fca5a5;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+    transition: all 0.2s ease;
+}
+.status-inactive:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 th.sortable {
@@ -421,9 +455,7 @@ th.sort-desc::after {
   box-shadow: 0 0 0 3px rgba(37,99,235,0.13);
 }
 
-/* ==== Summary Results Table & Section ==== */
-/* Remove dark mode. Always use light theme/backgrounds. */
-/* Card gradients can remain for summary-table-section, but make sure backgrounds are always light. */
+/* Summary Results Table & Section */
 .summary-table-section {
   margin-bottom: 2.3em;
   background: linear-gradient(135deg, #f7f9fc 70%, #e0ebfa 100%);
@@ -712,10 +744,12 @@ th.sort-desc::after {
     padding: 0.8em 0.3em;
   }
   .site-nav {
+    display: flex;
     flex-wrap: wrap;
     gap: 0.3em 0.7em;
     justify-content: flex-start;
   }
+
   .site-nav a {
     min-width: 41vw;
     font-size: 1em;
@@ -789,24 +823,6 @@ th.sort-desc::after {
 
 .custom-theme-fields {
   display: none;
-  margin-top: 1.2em;
-  gap: 1rem;
-}
-.custom-theme-fields.active {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-}
-.custom-theme-fields label span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-}
-.custom-theme-fields .color-preview {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid rgba(15, 23, 42, 0.2);
-  display: inline-block;
 }
 
 /* Table borders and corners smooth */
@@ -1007,56 +1023,63 @@ th.sort-desc::after {
 .switch-label {
   display: flex;
   align-items: center;
-  gap: 1em;
+  gap: 0.75em;
   user-select: none;
   cursor: pointer;
   font-size: 1.01em;
+  padding: 0.5em 0;
 }
 .switch-label input[type="checkbox"] {
   appearance: none;
-  width: 40px;
-  height: 22px;
-  background: #cfd8dc;
-  border-radius: 12px;
+  width: 48px;
+  height: 26px;
+  background: linear-gradient(135deg, #e0e7ff, #e0e7f0);
+  border-radius: 13px;
   position: relative;
   outline: none;
-  transition: background 0.18s;
+  transition: all 0.25s ease;
   vertical-align: middle;
   cursor: pointer;
-  margin-right: -35px; /* visually group with .switch-slider */
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 .switch-label input[type="checkbox"]:checked {
-  background: var(--color-primary, #2563eb);
-}
-.switch-label .switch-slider {
-  display: inline-block;
-  width: 40px;
-  height: 22px;
-  background: transparent;
-  border-radius: 11px;
-  position: relative;
-  pointer-events: none;
+  background: linear-gradient(135deg, var(--color-primary, #2563eb), #1d4ed8);
+  border-color: #1e40af;
+  box-shadow: inset 0 1px 3px rgba(30, 64, 175, 0.2), 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 .switch-label input[type="checkbox"]::before {
   content: '';
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   background: #fff;
   border-radius: 50%;
   position: absolute;
   left: 3px;
-  top: 2px;
-  box-shadow: 0 1px 5px #0002;
-  transition: left 0.17s, background 0.18s;
+  top: 3px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 .switch-label input[type="checkbox"]:checked::before {
-  left: 19px;
-  background: #f8fafc;
+  left: 25px;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+}
+.switch-label input[type="checkbox"]:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1), 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+.switch-label input[type="checkbox"]:checked:hover:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgba(30, 64, 175, 0.2), 0 6px 16px rgba(37, 99, 235, 0.35);
 }
 .switch-label input[type="checkbox"]:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+.switch-label input[type="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Disabled (readonly/disabled) alert field styling */

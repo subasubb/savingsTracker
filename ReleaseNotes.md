@@ -1,5 +1,9 @@
 # Release Notes
 
+## *v1.5.2*
+- Fixed alignment issuse
+- Enhanced UI
+
 ## *v1.5.1*
 - Fixed minor issues
 - Improved UI
