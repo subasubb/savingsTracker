@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphs • Savings Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Savings Tracker</h1>
+        <nav class="site-nav">
+            <a href="index.html"><i class="fa-solid fa-home"></i> Home</a>
+            <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
+            <a href="graph.html" aria-current="page"><i class="fa-solid fa-chart-bar"></i> Graphs</a>
+            <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
+            <a href="fy.html"><i class="fa-solid fa-calendar-days"></i> FY Interest</a>
+            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
+            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+    </header>
+
+    <main class="content">
+        <section class="graph-section" aria-labelledby="graphs-heading">
+            <h2 id="graphs-heading"><i class="fa-solid fa-chart-bar"></i> Savings Visualisations</h2>
+            <p class="section-lead">Understand your savings mix and timeline at a glance.</p>
+
+            <div class="charts-grid">
+                <article class="chart-card">
+                    <header>
+                        <h3>Amount by Saving Type</h3>
+                    </header>
+                    <canvas id="type-chart" height="320"></canvas>
+                </article>
+
+                <article class="chart-card">
+                    <header>
+                        <h3>Maturity Timeline</h3>
+                    </header>
+                    <canvas id="timeline-chart" height="320"></canvas>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/dataStore.js"></script>
+    <script src="scripts/graphUtils.js"></script>
+    <script src="scripts/graph.js"></script>
+</body>
+</html>
+
