@@ -9,29 +9,35 @@ const refreshButton = document.querySelector("#refresh-table");
 // Config with localStorage overrides
 const AlertConfig = {
   get maturityDays() {
-    const v = Number(localStorage.getItem('maturity_alert_days'));
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.maturity_alert_days !== undefined ? Number(s.maturity_alert_days) : Number(localStorage.getItem('maturity_alert_days'));
     return Number.isFinite(v) && v > 0 ? v : 30;
   },
   get interestDays() {
-    const v = Number(localStorage.getItem('interest_alert_days'));
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.interest_alert_days !== undefined ? Number(s.interest_alert_days) : Number(localStorage.getItem('interest_alert_days'));
     return Number.isFinite(v) && v > 0 ? v : 30;
   },
   get toastMs() {
-    const v = Number(localStorage.getItem('alert_toast_s'));
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.alert_toast_s !== undefined ? Number(s.alert_toast_s) : Number(localStorage.getItem('alert_toast_s'));
     const ms = Number.isFinite(v) && v > 0 ? v*1000 : NaN;
     return Number.isFinite(ms) ? ms : 8000;
   },
   get maxToasts() {
-    const v = Number(localStorage.getItem('alert_max'));
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.alert_max !== undefined ? Number(s.alert_max) : Number(localStorage.getItem('alert_max'));
     return Number.isFinite(v) && v > 0 ? Math.min(10, Math.floor(v)) : 6;
   },
   get enabled() {
-    const v = localStorage.getItem('alerts_enabled');
-    return v === null ? true : v === '1' || v === 'true';
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.alerts_enabled !== undefined ? s.alerts_enabled : localStorage.getItem('alerts_enabled');
+    return v === undefined || v === null ? true : (v === '1' || v === 'true' || v === true);
   },
   get scssQuarterly() {
-    const v = localStorage.getItem('scss_quarterly');
-    return v === null ? true : v === '1' || v === 'true';
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.scss_quarterly !== undefined ? s.scss_quarterly : localStorage.getItem('scss_quarterly');
+    return v === undefined || v === null ? true : (v === '1' || v === 'true' || v === true);
   }
 };
 

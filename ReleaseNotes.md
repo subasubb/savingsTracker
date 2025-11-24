@@ -1,5 +1,42 @@
 # Release Notes
 
+## *v2.2.1*
+- Removed unused files
+- Fixed minors bugs
+- Fixed accordian issue in savings module
+- Fixed alert issues in loan module
+
+## *v2.2.0*
+- Interest will be auto calculated in loan module
+- Added active loan and interest in cards for easy tracking
+- Improved the overall UI
+
+## *v2.1.2*
+- Improved UI and overall performance
+- Sidebar issue fixed
+
+## *v2.1.1*
+- Fixed interest calculation issue in loan module
+- Fixed local storage data not deleting while delete loan in loan module
+- Fixed sync page issues
+- Fixed alignment for tables in loan module
+
+## *v2.1.0*
+- Moved the Sync tab to side bar and export can be done in module wise
+- Organize the local storage
+
+## *v2.0.1*
+- Fixed interest prorating and close/partial-close edge cases in loan module
+- Fixed local storage issues while closing the loans
+- UI Summary cards and tables visual polish
+
+## *v2.0.0*
+- ***2.0 release!**
+- Introduce private Loans module for managing loans and monthly interest tracking
+- Manage each person loans and complete payment history
+- Introduce common setting for both Savings and loan 
+- Added side bar to switch between modules
+
 ## *v1.5.2*
 - Fixed alignment issuse
 - Enhanced UI
@@ -59,5 +96,3 @@
 
 
 Thanks for using Savings Tracker!
-
-

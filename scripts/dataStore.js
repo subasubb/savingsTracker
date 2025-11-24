@@ -1,5 +1,14 @@
 ;(function(global){
-const STORAGE_KEY = "savings-tracker-data";
+// New canonical key for PO investment data. Migrate legacy key if present.
+const STORAGE_KEY = "po-investment";
+try {
+    const legacyKey = 'savings-tracker-data';
+    if (!localStorage.getItem(STORAGE_KEY) && localStorage.getItem(legacyKey)) {
+        // migrate legacy data to new key
+        localStorage.setItem(STORAGE_KEY, localStorage.getItem(legacyKey));
+        // keep legacy key for safety; do not remove automatically
+    }
+} catch (e) { console.warn('Storage migration check failed', e); }
 
 function generateId() {
     if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -135,6 +144,11 @@ function upsertMany(entries) {
     writeStore(entries);
 }
 
+function setAllSavings(entries) {
+    // Alias to upsertMany - replace entire savings array
+    writeStore(Array.isArray(entries) ? entries : []);
+}
+
 function getStats() {
     const savings = readStore();
     if (savings.length === 0) {
@@ -179,6 +193,7 @@ const SavingsStore = {
     deleteSaving,
     clearSavings,
     upsertMany,
+    setAllSavings,
     getStats,
     listenToStorageChanges,
 };

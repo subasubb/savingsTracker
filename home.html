@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment & Loans Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        .home-hero {
+            text-align: center;
+            margin: 1.2rem 0 1.8rem 0;
+        }
+
+        .home-hero h1 {
+            font-size: 2rem;
+            color: var(--color-secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .home-hero p {
+            font-size: 0.95rem;
+            color: var(--color-muted);
+            margin-bottom: 0;
+        }
+
+        .apps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            max-width: 650px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .app-card {
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: 10px;
+            padding: 1.5rem 1.3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .app-card:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 8px 16px rgba(37, 99, 235, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .app-card:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+
+        .app-card-icon {
+            font-size: 2.8rem;
+            color: var(--color-primary);
+        }
+
+        .app-card h2 {
+            font-size: 1.2rem;
+            color: var(--color-secondary);
+            margin: 0;
+        }
+
+        .app-card p {
+            color: var(--color-muted);
+            margin: 0;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .app-card-button {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            align-self: center;
+        }
+
+        .app-card:hover .app-card-button {
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transform: scale(1.05);
+        }
+
+        .app-card-button:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 600px) {
+            .home-hero {
+                margin: 0.8rem 0 1.2rem 0;
+            }
+
+            .home-hero h1 {
+                font-size: 1.4rem;
+            }
+
+            .home-hero p {
+                font-size: 0.85rem;
+            }
+
+            .apps-container {
+                margin: 1rem auto;
+                gap: 1rem;
+            }
+
+            .app-card {
+                padding: 1.2rem 1rem;
+            }
+
+            .app-card-icon {
+                font-size: 2.2rem;
+            }
+
+            .app-card h2 {
+                font-size: 1rem;
+            }
+
+            .app-card p {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <h1>Investment & Loans Tracker</h1>
+    </header>
+
+    <main class="content">
+        <section class="home-hero">
+            <h1>Welcome</h1>
+            <p>Manage your investments and loans efficiently in one place</p>
+        </section>
+
+        <section class="apps-container">
+            <!-- PO Investment / Savings Tracker Card -->
+            <a href="index.html" class="app-card">
+                <div class="app-card-icon">
+                    <i class="fa-solid fa-piggy-bank"></i>
+                </div>
+                <h2>PO Investment</h2>
+                <p>Track your savings across multiple accounts and monitor your investment growth.</p>
+                <button type="button" class="app-card-button">
+                    <i class="fa-solid fa-arrow-right" style="margin-right: 0.5rem;"></i>Open
+                </button>
+            </a>
+
+            <!-- Private Loans Card -->
+            <a href="loans-home.html" class="app-card">
+                <div class="app-card-icon">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                </div>
+                <h2>Private Loans</h2>
+                <p>Manage your private loans, track interest payments, and maintain documentation.</p>
+                <button type="button" class="app-card-button">
+                    <i class="fa-solid fa-arrow-right" style="margin-right: 0.5rem;"></i>Open
+                </button>
+            </a>
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 1.2rem; color: var(--color-muted); font-size: 0.85rem; margin-top: 2rem; border-top: 1px solid var(--color-border);">
+        <p style="margin: 0;">Investment & Loans Tracker • Secure, Local-First Financial Management</p>
+    </footer>
+</body>
+</html>

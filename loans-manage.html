@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Loans • Private Loans Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body class="with-sidebar loans-root">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html" class="sidebar-link" data-tooltip="PO Investment">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span class="sidebar-label">PO Investment</span>
+        </a>
+        <a href="loans-home.html" class="sidebar-link active" data-tooltip="Private Loans">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span class="sidebar-label">Private Loans</span>
+        </a>
+        <a href="sync-portal.html" class="sidebar-link" data-tooltip="Sync">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="sidebar-label">Sync</span>
+        </a>
+        <a href="settings.html" class="sidebar-link" data-tooltip="Settings">
+            <i class="fa-solid fa-gear"></i>
+            <span class="sidebar-label">Settings</span>
+        </a>
+    </div>
+
+    <header class="site-header">
+        <h1 id="app-title" style="cursor:pointer;">Private Loans Tracker</h1>
+        <nav class="site-nav">
+            <a href="loans-home.html"><i class="fa-solid fa-home"></i> Home</a>
+            <a href="loans-manage.html" aria-current="page"><i class="fa-solid fa-money-bill"></i> Manage Loans</a>
+            <a href="loans-summary.html"><i class="fa-solid fa-list-check"></i> Loan Summary</a>
+            <a href="loans-export.html"><i class="fa-solid fa-file-export"></i> Export</a>
+            
+        </nav>
+    </header>
+
+    <main class="content">
+        <section class="form-section" aria-labelledby="loan-heading">
+            <h2 id="loan-heading" tabindex="-1">Manage Your Loans</h2>
+            <form id="loan-form" novalidate>
+                <input type="hidden" id="loan-id">
+                <div class="form-grid">
+                    <label>
+                        <span>Name</span>
+                        <input type="text" id="loan-person" name="person" placeholder="Enter name" required style="width:100%;">
+                    </label>
+                    <label>
+                        <span>Loan Amount</span>
+                        <input type="number" id="loan-amount" name="amount" placeholder="10000" min="0" step="0.01" required>
+                    </label>
+                    <label>
+                        <span>Interest % (per month)</span>
+                        <input type="number" id="loan-interest-percent" name="interestPercent" placeholder="e.g. 1.5" min="0" step="0.01" required>
+                    </label>
+                    <label>
+                        <span>Interest Amount</span>
+                        <input type="number" id="loan-interest" name="interest" placeholder="Auto-calculated" min="0" step="0.01" required readonly>
+                    </label>
+                    <label>
+                        <span>Loan Date</span>
+                        <input type="date" id="loan-date" name="loanDate" required>
+                    </label>
+                    <label>
+                        <span>Document Available</span>
+                        <select id="loan-has-document" name="hasDocument" required>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </label>
+                    <label id="document-details-label" style="display:none;">
+                        <span>Document Details</span>
+                        <textarea id="loan-document-details" name="documentDetails" placeholder="Enter document details, reference number, location, etc." style="min-height:80px;"></textarea>
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="primary-btn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                    <button type="reset" id="reset-btn" class="secondary-btn"><i class="fa-solid fa-eraser"></i> Clear</button>
+                    <button type="button" id="delete-btn" class="danger-btn" hidden><i class="fa-solid fa-trash"></i> Delete</button>
+                </div>
+            </form>
+            <p class="form-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="table-section" aria-labelledby="loan-table-heading" style="margin-top:2.3em;">
+            <div class="section-header">
+                <h2 id="loan-table-heading">Current Loans</h2>
+                <div class="table-actions">
+                    <label>
+                        <span>Name</span>
+                        <select id="person-filter">
+                            <option value="">All</option>
+                            <option value="Abi">Abi</option>
+                            <option value="Banumathi">Banumathi</option>
+                            <option value="Subash">Subash</option>
+                            <option value="Subbaian">Subbaian</option>
+                        </select>
+                    </label>
+                    <input type="search" id="search-input" placeholder="Search by details..." aria-label="Search loans by details"><i class="fa-solid fa-magnifying-glass" style="margin-left:6px;color:#64748b;font-size:0.97em;"></i>
+                </div>
+            </div>
+            <div class="responsive-table">
+                <table id="loan-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">S.No</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Loan Amount</th>
+                            <th scope="col">Interest %</th>
+                            <th scope="col">Interest Amount</th>
+                            <th scope="col">Loan Date</th>
+                            <th scope="col">Document</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="empty-row">
+                            <td colspan="8">No loans match your filters. Try adding or adjusting your search.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    
+    <script src="scripts/sidebar-toggle.js"></script>
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/loansStore.js"></script>
+    <script src="scripts/loans.js"></script>
+    <script>
+        (function(){
+            const h1 = document.getElementById('app-title');
+            if (h1) {
+                h1.addEventListener('click', function(){ window.location.href = 'home.html'; });
+                h1.addEventListener('keydown', function(e){ if (e.key === 'Enter') window.location.href = 'home.html'; });
+                h1.style.cursor = 'pointer';
+            }
+        })();
+    </script>
+</body>
+</html>

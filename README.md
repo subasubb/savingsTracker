@@ -30,6 +30,23 @@ It supports savings entry, maturity/interest alerts, tax calculation, portfolio 
 3. **Data Backup/Sync**:  
    Use the Sync Data tab to export/import the savings JSON and move it across browsers/devices.
 
+## Loans Module (v2.x)
+
+- The app now includes a Loans module (v2.0+) that supports recording loans, prorated monthly interest, and partial/complete closures.
+- Closed/partial closures are stored separately under `closed_loans` so active loan records remain canonical. The summary and person pages subtract closed amounts from active totals.
+
+How to use Loans features:
+
+1. Open `loans-home.html` to view all loans and add new loan entries.
+2. Click a person's name to open `loans-person.html?person=Name` to see that person's loans.
+3. To record monthly interest, use the "Record Payment" workflow in the person's page; to partially or fully close a loan, use the "Close" action on a loan row which opens the Close modal.
+4. The Close modal will default the close amount to the remaining active amount for that loan, recalculate prorated interest on amount/date change, and persist a `closed_loans` entry.
+5. When cumulative closed amount equals the original loan amount, the canonical loan record is marked `closed` and will display as Closed in lists.
+
+## Removing Test Artifacts
+
+This repository previously contained several test pages and reports used during development. They have been removed from the distribution to keep the package production-ready. If you need test utilities, please check your branch history or re-add the following if required: `test-runner.html`, `verify-interest.html`, `e2e-test.html`, `accordion-diagnostic.html`, `accordion-simple-test.html`, and `TEST-REPORT.md`.
+
 ## Tech Stack
 
 - HTML + CSS (fully custom, no frameworks)

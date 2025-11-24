@@ -6,7 +6,7 @@ const importFeedback = document.getElementById('import-feedback');
 exportBtn && exportBtn.addEventListener('click', () => {
     let toExport = {};
     if (window.SavingsStore && window.SavingsStore.getSavings) {
-        toExport['savings-tracker-data'] = window.SavingsStore.getSavings();
+      toExport['po-investment'] = window.SavingsStore.getSavings();
     } else {
         for (let i = 0; i < localStorage.length; ++i) {
             const key = localStorage.key(i);
@@ -34,11 +34,13 @@ importInput && importInput.addEventListener('change', function(e) {
       try {
         const data = JSON.parse(evt.target.result);
         if (confirm('Importing will replace your current savings data. Continue?')) {
-            if (data.savings && window.SavingsStore && window.SavingsStore.setAllSavings) {
-                window.SavingsStore.setAllSavings(Array.isArray(data.savings) ? data.savings : []);
-            } else {
-                Object.keys(data).forEach(key => localStorage.setItem(key, typeof data[key]==='string'?data[key]:JSON.stringify(data[key])));
-            }
+          // look for canonical key first, then legacy names
+          const arr = data['po-investment'] || data['savings'] || data['savings-tracker-data'];
+          if (arr && window.SavingsStore && window.SavingsStore.setAllSavings) {
+            window.SavingsStore.setAllSavings(Array.isArray(arr) ? arr : []);
+          } else {
+            Object.keys(data).forEach(key => localStorage.setItem(key, typeof data[key]==='string'?data[key]:JSON.stringify(data[key])));
+          }
             if(window.SavingsStore && window.SavingsStore.listenToStorageChanges) {
               window.dispatchEvent(new Event('storage'));
             }

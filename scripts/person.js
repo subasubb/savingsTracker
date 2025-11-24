@@ -191,10 +191,12 @@ function renderFyEvents(options = { rebuildOptions: false }) {
 }
 
 function getChartConfig() {
-    const typeInvest = localStorage.getItem('chart_type_invest') || 'bar';
-    const typeInterest = localStorage.getItem('chart_type_interest') || 'bar';
-    const color1 = localStorage.getItem('chart_color_1') || '#2563eb';
-    const color2 = localStorage.getItem('chart_color_2') || '#22c55e';
+    // Load unified settings object if present (with migration fallback handled in Utils)
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const typeInvest = (s && s.chart_type_invest) || localStorage.getItem('chart_type_invest') || 'bar';
+    const typeInterest = (s && s.chart_type_interest) || localStorage.getItem('chart_type_interest') || 'bar';
+    const color1 = (s && s.chart_color_1) || localStorage.getItem('chart_color_1') || '#2563eb';
+    const color2 = (s && s.chart_color_2) || localStorage.getItem('chart_color_2') || '#22c55e';
     return { typeInvest, typeInterest, color1, color2 };
 }
 

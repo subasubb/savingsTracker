@@ -63,13 +63,6 @@ function guessCurrency() {
     return "USD";
 }
 
-function setCopyrightYear(element) {
-    if (!element) {
-        return;
-    }
-    element.textContent = new Date().getFullYear();
-}
-
 function sortSavingsByMaturity(savings) {
     return [...savings].sort((a, b) => {
         const dateA = new Date(a.maturityDate || 0).valueOf();
@@ -123,4 +116,102 @@ global.Utils = {
     downloadBlob,
     toCsv,
 };
+
+// Application settings helpers: centralize settings under a single 'settings' key
+function loadAppSettings() {
+    try {
+        const raw = localStorage.getItem('settings');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+        }
+    } catch (e) {
+        console.warn('Failed to parse settings:', e);
+    }
+    // Fallback to legacy individual keys and migrate into settings object
+    const legacy = {
+        maturity_alert_days: localStorage.getItem('maturity_alert_days'),
+        overdue_alert_days: localStorage.getItem('overdue_alert_days'),
+        interest_alert_days: localStorage.getItem('interest_alert_days'),
+        alert_toast_s: localStorage.getItem('alert_toast_s'),
+        alert_max: localStorage.getItem('alert_max'),
+        alerts_enabled: localStorage.getItem('alerts_enabled'),
+        scss_quarterly: localStorage.getItem('scss_quarterly'),
+        chart_type_invest: localStorage.getItem('chart_type_invest'),
+        chart_type_interest: localStorage.getItem('chart_type_interest'),
+        chart_color_1: localStorage.getItem('chart_color_1'),
+        chart_color_2: localStorage.getItem('chart_color_2')
+    };
+    const settings = {};
+    if (legacy.maturity_alert_days) settings.maturity_alert_days = Number(legacy.maturity_alert_days);
+    if (legacy.overdue_alert_days) settings.overdue_alert_days = Number(legacy.overdue_alert_days);
+    if (legacy.interest_alert_days) settings.interest_alert_days = Number(legacy.interest_alert_days);
+    if (legacy.alert_toast_s) settings.alert_toast_s = Number(legacy.alert_toast_s);
+    if (legacy.alert_max) settings.alert_max = Number(legacy.alert_max);
+    if (legacy.alerts_enabled !== null) settings.alerts_enabled = (legacy.alerts_enabled === '1' || legacy.alerts_enabled === 'true');
+    if (legacy.scss_quarterly !== null) settings.scss_quarterly = (legacy.scss_quarterly === '1' || legacy.scss_quarterly === 'true');
+    if (legacy.chart_type_invest) settings.chart_type_invest = legacy.chart_type_invest;
+    if (legacy.chart_type_interest) settings.chart_type_interest = legacy.chart_type_interest;
+    if (legacy.chart_color_1) settings.chart_color_1 = legacy.chart_color_1;
+    if (legacy.chart_color_2) settings.chart_color_2 = legacy.chart_color_2;
+
+    // If we found any legacy settings, persist them under 'settings' for future reads
+    if (Object.keys(settings).length > 0) {
+        try {
+            localStorage.setItem('settings', JSON.stringify(settings));
+            // Optionally keep legacy keys for compatibility, do not remove automatically
+        } catch (e) {
+            console.warn('Could not migrate legacy settings to unified settings key', e);
+        }
+    }
+    return settings;
+}
+
+function saveAppSettings(obj) {
+    try {
+        localStorage.setItem('settings', JSON.stringify(obj || {}));
+    } catch (e) {
+        console.error('Failed to save settings', e);
+    }
+}
+
+// expose in Utils
+global.Utils.loadAppSettings = loadAppSettings;
+global.Utils.saveAppSettings = saveAppSettings;
+
+
+
+// Initialize the collapsible app sidebar when present
+function initSidebarToggle() {
+    document.addEventListener('DOMContentLoaded', () => {
+        const sidebar = document.querySelector('.app-sidebar');
+        const header = document.querySelector('.site-header');
+        if (!sidebar || !header) return;
+        const body = document.body;
+
+        // create simple toggle button inside sidebar (top)
+        const toggle = document.createElement('button');
+        toggle.id = 'sidebar-toggle';
+        toggle.className = 'link-button';
+        toggle.setAttribute('aria-label', 'Toggle sidebar');
+        toggle.innerHTML = '<i class="fa-solid fa-bars"></i>';
+        // insert as first child of sidebar (before brand)
+        sidebar.insertBefore(toggle, sidebar.firstChild);
+
+        const saved = localStorage.getItem('sidebarCollapsed') === '1';
+        if (saved) {
+            sidebar.classList.add('collapsed');
+            body.classList.add('sidebar-collapsed');
+        }
+
+        
+        toggle.addEventListener('click', () => {
+            const collapsed = sidebar.classList.toggle('collapsed');
+            body.classList.toggle('sidebar-collapsed', collapsed);
+            localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0');
+        });
+    });
+}
+
+initSidebarToggle();
 })(window);

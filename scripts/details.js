@@ -7,6 +7,11 @@ const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType",
 const FY_COLS = ["date", "savingType", "interestType", "interest"];
 let currentPersonOrder = [];
 
+function safeId(name) {
+    if (!name) return '';
+    return String(name).trim().replace(/[^a-z0-9_-]/gi, '_');
+}
+
 function getPersonNames() {
     if (window.SavingsStore && typeof window.SavingsStore.getUniquePeople === 'function') {
         const unique = window.SavingsStore.getUniquePeople();
@@ -21,12 +26,13 @@ function createSection(person) {
     const outer = document.createElement("section");
     outer.className = "table-section";
     outer.style.marginBottom = '2.8em';
+    const pid = safeId(person);
     outer.innerHTML = `
         <div class="section-header">
             <h2>Name Details • ${person}</h2>
         </div>
         <div class="responsive-table" style="margin-bottom:1.2em;">
-            <table id="person-table-${person}">
+            <table id="person-table-${pid}">
                 <thead>
                     <tr>
                         <th class="sortable" data-sort="sno">S.No</th>
@@ -45,12 +51,12 @@ function createSection(person) {
         <div class="table-actions" style="margin-top: 1.0em;">
             <label>
                 <span>Financial Year</span>
-                <select id="fy-select-${person}"></select>
+                <select id="fy-select-${pid}"></select>
             </label>
         </div>
-        <h3 id="fy-events-title-${person}" style="margin-top: 1.1em; margin-bottom: 0.4em"></h3>
+        <h3 id="fy-events-title-${pid}" style="margin-top: 1.1em; margin-bottom: 0.4em"></h3>
         <div class="responsive-table" style="margin-bottom:0.6em;">
-            <table id="fy-events-table-${person}">
+            <table id="fy-events-table-${pid}">
                 <thead>
                     <tr>
                         <th class="sortable" data-sort="date">Date</th>
@@ -61,7 +67,7 @@ function createSection(person) {
                 <tbody></tbody>
                 <tfoot>
                     <tr><th colspan="2">Total Interest</th>
-                        <td id="fy-total-${person}"></td></tr>
+                        <td id="fy-total-${pid}"></td></tr>
                 </tfoot>
             </table>
         </div>`;
@@ -69,7 +75,12 @@ function createSection(person) {
 }
 
 function renderSection(person) {
-    const section = document.getElementById(`section-${person}`);
+    const pid = safeId(person);
+    const section = document.getElementById(`section-${pid}`);
+    if (!section) {
+        console.warn(`Section not found for person: ${person} (safe id: ${pid})`);
+        return;
+    }
     const savings = sortSavingsByMaturity(getSavingsByPerson(person));
     const today = new Date().toISOString().slice(0,10);
     let savingsSort = {col:0,dir:1};
@@ -78,7 +89,11 @@ function renderSection(person) {
     savingsSort = { col: SAVINGS_COLS.indexOf('investmentDate'), dir: -1 };
 
     function renderSavingsTable() {
-        const tbody = section.querySelector(`#person-table-${person} tbody`);
+        const tbody = section.querySelector(`#person-table-${pid} tbody`);
+        if (!tbody) {
+            console.warn(`Table tbody not found for person: ${person} (selector: #person-table-${pid} tbody)`);
+            return;
+        }
         tbody.innerHTML = "";
         let augmented = savings.map((s, idx) => ({
             ...s, __ix: idx, status: (s.maturityDate && s.maturityDate >= today) ? 'Active' : 'Inactive'
@@ -116,7 +131,7 @@ function renderSection(person) {
             tbody.insertAdjacentHTML("beforeend", rows);
         }
         // Header click
-        const theadRow = section.querySelector(`#person-table-${person} thead tr`);
+        const theadRow = section.querySelector(`#person-table-${pid} thead tr`);
         if (theadRow) {
             theadRow.querySelectorAll('th.sortable').forEach((th,ix)=>{
                 th.onclick=function(){
@@ -134,8 +149,12 @@ function renderSection(person) {
 
     function renderFyEventsTable() {
         const allEvents = FY.generateAllInterestEvents(savings);
-        const fySel = section.querySelector(`#fy-select-${person}`);
-        const title = section.querySelector(`#fy-events-title-${person}`);
+        const fySel = section.querySelector(`#fy-select-${pid}`);
+        const title = section.querySelector(`#fy-events-title-${pid}`);
+        if (!fySel) {
+            console.warn(`FY select not found for person: ${person} (selector: #fy-select-${pid})`);
+            return;
+        }
         if (!fySel.dataset.userSelected) fySel.dataset.userSelected = '0';
         const userSelected = fySel.dataset.userSelected === '1';
         const previousRaw = fySel.value;
@@ -185,7 +204,11 @@ function renderSection(person) {
                 return (typeof av==='number'? (av-bv)*fySort.dir : av.localeCompare(bv)*fySort.dir);
             });
         }
-        const tbody = section.querySelector(`#fy-events-table-${person} tbody`);
+        const tbody = section.querySelector(`#fy-events-table-${pid} tbody`);
+        if (!tbody) {
+            console.warn(`FY events tbody not found for person: ${person} (selector: #fy-events-table-${pid} tbody)`);
+            return;
+        }
         if (!augmented.length) {
             tbody.innerHTML = '<tr class="empty-row"><td colspan="3">No interest events for this selection.</td></tr>';
         } else {
@@ -194,7 +217,7 @@ function renderSection(person) {
             ).join("");
         }
         // Header click
-        const theadRow = section.querySelector(`#fy-events-table-${person} thead tr`);
+        const theadRow = section.querySelector(`#fy-events-table-${pid} thead tr`);
         if (theadRow) {
             theadRow.querySelectorAll('th.sortable').forEach((th,ix)=>{
                 th.onclick=function(){
@@ -209,7 +232,8 @@ function renderSection(person) {
             });
         }
         // Total
-        section.querySelector(`#fy-total-${person}`).textContent = formatCurrency(augmented.reduce((s, ev) => s + Number(ev._normalizedAmount||0),0));
+        const totalEl = section.querySelector(`#fy-total-${pid}`);
+        if (totalEl) totalEl.textContent = formatCurrency(augmented.reduce((s, ev) => s + Number(ev._normalizedAmount||0),0));
     }
 
     renderSavingsTable();
@@ -271,7 +295,9 @@ function buildPersonAccordions() {
         head.type = 'button';
         head.className = 'person-summary-header';
         head.innerHTML = `<span class="person-name-label"><i class="fa-solid fa-user"></i> ${person}</span><i class="fa-solid fa-chevron-down accordion-icon"></i>`;
-        head.addEventListener('click', () => {
+        head.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             li.classList.toggle('open');
         });
         li.appendChild(head);
@@ -279,7 +305,7 @@ function buildPersonAccordions() {
         const details = document.createElement('div');
         details.className = 'person-summary-details';
         const sec = createSection(person);
-        sec.id = `section-${person}`;
+        sec.id = `section-${safeId(person)}`;
         details.appendChild(sec);
         li.appendChild(details);
         list.appendChild(li);

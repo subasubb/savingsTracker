@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Person Loans • Private Loans Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body class="with-sidebar loans-root">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html" title="PO Investment" class="sidebar-link" data-tooltip="PO Investment">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span class="sidebar-label">PO Investment</span>
+        </a>
+        <a href="loans-home.html" title="Private Loans" class="sidebar-link active" data-tooltip="Private Loans">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span class="sidebar-label">Private Loans</span>
+        </a>
+        <a href="sync-portal.html" title="Sync" class="sidebar-link" data-tooltip="Sync">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="sidebar-label">Sync</span>
+        </a>
+        <a href="settings.html" class="sidebar-link" data-tooltip="Settings">
+            <i class="fa-solid fa-gear"></i>
+            <span class="sidebar-label">Settings</span>
+        </a>
+    </div>
+
+    <script src="scripts/sidebar-toggle.js"></script>
+
+    <header class="site-header">
+        <h1 id="app-title" style="cursor:pointer;">Private Loans Tracker</h1>
+        <nav class="site-nav">
+            <a href="loans-home.html"><i class="fa-solid fa-home"></i> Home</a>
+            <a href="loans-manage.html"><i class="fa-solid fa-money-bill"></i> Manage Loans</a>
+            <a href="loans-summary.html"><i class="fa-solid fa-list-check"></i> Loan Summary</a>
+            <a href="loans-export.html"><i class="fa-solid fa-file-export"></i> Export</a>
+
+        </nav>
+    </header>
+
+    <main class="content">
+        <section class="table-section">
+            <h2 id="person-name-heading" style="display:flex;align-items:center;gap:0.8rem;">
+                <button id="back-button" class="link-button" aria-label="Back" title="Back"><i
+                        class="fa-solid fa-arrow-left"></i></button>
+                <span style="font-weight:600;">Loans for&nbsp;</span><span id="person-name"></span>
+            </h2>
+            <!-- <div id="person-summary" style="margin:0 0 1rem 0;font-weight:600;">
+                Active loan = <span id="active-loan-amount">0</span> &nbsp; Active Interest = <span id="active-interest-amount">0</span>
+            </div> -->
+            <div class="summary-totals" style="margin-bottom:0.9rem;">
+                <div class="summary-card">
+                    <div class="summary-card-label">Active Loan</div>
+                    <div class="summary-card-value">₹ <span id="active-loan-amount">0</span></div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Active Interest</div>
+                    <div class="summary-card-value">₹ <span id="active-interest-amount">0</span></div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Status</div>
+                    <div style="margin-top:0.4rem;"><button id="close-all-btn" class="danger-btn" disabled style="opacity:1;">Closed</button></div>
+                </div>
+            </div>
+            <div class="responsive-table">
+                <table id="person-loans-table" class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Loan Amount</th>
+                            <th>Interest %</th>
+                            <th>Interest Amount</th>
+                            <th>Loan Date</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+
+                </table>
+        </section>
+        <section id="closed-loans-section" style="margin-top:1.6rem;">
+            <div class="summary-totals" style="margin-bottom:0.8rem;">
+                <div class="summary-card">
+                    <div class="summary-card-label">Closed Total</div>
+                    <div class="summary-card-value">₹ <span id="closed-total">0</span></div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Closed Interest</div>
+                    <div class="summary-card-value">₹ <span id="closed-interest-total">0</span></div>
+                </div>
+            </div>
+            <h3>Closed / Partial Closures</h3>
+            <div class="responsive-table">
+                <table id="closed-loans-table" class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Closed Amount</th>
+                            <th>Interest</th>
+                            <th>Closed On</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        </div>
+
+        <h3 style="margin-top:1.4rem">Payment History</h3>
+        <div id="payment-history" class="table-section" style="margin-top:0.6rem;padding:1rem;">
+            <div id="history-list">No payments recorded.</div>
+        </div>
+
+    </main>
+
+    <!-- Close loan modal -->
+    <div id="close-loan-modal" class="modal" style="display:none;">
+        <div class="modal-panel">
+            <h3>Record Monthly Interest Payment</h3>
+            <p style="color:var(--color-muted);font-size:0.9rem;margin:0 0 0.8rem 0;">Month: <strong
+                    id="interest-month-display">-</strong></p>
+            <label style="display:block;margin:0.6rem 0;">Paid On
+                <input type="date" id="close-date"
+                    style="display:block;margin-top:0.4rem;padding:0.5rem;border:1px solid var(--color-border);border-radius:4px;">
+            </label>
+            <label style="display:block;margin:0.6rem 0;">Loan Amount
+                <input type="number" id="close-amount"
+                    style="display:block;margin-top:0.4rem;padding:0.5rem;border:1px solid var(--color-border);border-radius:4px;"
+                    placeholder="0.00">
+            </label>
+            <!-- no loan selector: modal operates on the selected active loan by default -->
+            <label style="display:block;margin:0.6rem 0;">Interest Amount
+                <div style="display:flex;gap:0.4rem;margin-top:0.4rem;">
+                    <input type="text" id="close-interest" readonly
+                        style="flex:1;padding:0.5rem;border:1px solid var(--color-border);border-radius:4px;"
+                        placeholder="0.00">
+                    <button id="interest-paid-btn" class="secondary-btn" style="white-space:nowrap;">Mark Paid</button>
+                </div>
+            </label>
+            <div style="display:flex;gap:0.6rem;justify-content:flex-end;margin-top:1rem;">
+                <button id="close-cancel" class="secondary-btn">Cancel</button>
+                <button id="close-save" class="primary-btn" disabled style="opacity:0.5;">Record Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/loansStore.js"></script>
+    <script src="scripts/loans-person.js"></script>
+    <script>
+        (function () {
+            const h1 = document.getElementById('app-title');
+            if (h1) {
+                h1.addEventListener('click', function () { window.location.href = 'home.html'; });
+                h1.addEventListener('keydown', function (e) { if (e.key === 'Enter') window.location.href = 'home.html'; });
+                h1.style.cursor = 'pointer';
+            }
+        })();
+        // Back button behavior - go back if possible, otherwise navigate to loans home
+        (function () {
+            const back = document.getElementById('back-button');
+            if (!back) return;
+            back.addEventListener('click', function () {
+                if (window.history && window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.href = 'loans-home.html';
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

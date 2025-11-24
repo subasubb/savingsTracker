@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync & Export/Import Data</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+    .sync-portal-main {
+        max-width: 480px;
+        margin: 2.5em auto 0 auto;
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+        padding: 2.2em 2.2em 2em 2.2em;
+    }
+    .sync-portal-main h2 {
+        margin-bottom: 1.2em;
+    }
+    #sync-type {
+        padding: 0.5em 2.2em 0.5em 2.2em;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        font-size: 1.08em;
+        background: #f1f5f9;
+        margin-left: 0.7em;
+        min-width: 180px;
+        outline: none;
+        transition: border 0.2s;
+    }
+    #sync-type:focus {
+        border: 1.5px solid #2563eb;
+    }
+    .sync-portal-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2em;
+        align-items: center;
+        margin-bottom: 2.2em;
+    }
+    .sync-portal-controls label[for="import-json"] {
+        margin-bottom: 0;
+    }
+    #import-filename {
+        margin-left: 0.7em;
+        font-size: 1em;
+        color: #2563eb;
+        font-weight: 500;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+    @media (max-width: 600px) {
+        .sync-portal-main {
+            padding: 1.2em 0.5em 1.2em 0.5em;
+        }
+        #sync-type {
+            min-width: 120px;
+        }
+    }
+    </style>
+</head>
+<body class="with-sidebar">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html" class="sidebar-link" data-tooltip="PO Investment">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span class="sidebar-label">PO Investment</span>
+        </a>
+        <a href="loans-home.html" class="sidebar-link" data-tooltip="Private Loans">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span class="sidebar-label">Private Loans</span>
+        </a>
+        <a href="sync-portal.html" class="sidebar-link active" data-tooltip="Sync">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="sidebar-label">Sync</span>
+        </a>
+        <a href="settings.html" class="sidebar-link" data-tooltip="Settings">
+            <i class="fa-solid fa-gear"></i>
+            <span class="sidebar-label">Settings</span>
+        </a>
+    </div>
+    <header class="site-header">
+        <h1 id="app-title" style="cursor:pointer;">Data Sync & Export/Import</h1>
+    </header>
+    <main class="content">
+        <section class="form-section data-sync-controls sync-portal-main" aria-labelledby="sync-heading">
+            <h2 id="sync-heading" class="summary-title">Export/Import Data</h2>
+            <div class="sync-portal-controls">
+                <label for="sync-type">Choose data:</label>
+                <select id="sync-type">
+                    <option value="all">All Local Storage</option>
+                    <option value="po">PO Investment</option>
+                    <option value="loans">Private Loans</option>
+                    <option value="both">Both</option>
+                </select>
+                <button type="button" id="export-json" class="secondary-btn"><i class="fa-solid fa-download"></i> Export as JSON</button>
+                <label for="import-json" class="secondary-btn" style="margin-bottom:0;">
+                    <i class="fa-solid fa-upload"></i> Import JSON
+                    <input type="file" id="import-json" accept="application/json" style="display:none">
+                </label>
+                <span id="import-filename"></span>
+            </div>
+        </section>
+    </main>
+    <div id="dialog-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:2000;"></div>
+    <div id="confirm-dialog" class="modal" style="display:none;z-index:2001;">
+        <div class="modal-panel">
+            <h3>Import Data</h3>
+            <p>Are you sure you want to import? This will overwrite existing data.</p>
+            <div style="display:flex;gap:0.6rem;justify-content:flex-end;margin-top:1rem;">
+                <button id="dialog-cancel" class="secondary-btn">Cancel</button>
+                <button id="dialog-confirm" class="primary-btn">Yes, Import</button>
+            </div>
+        </div>
+    </div>
+    <div id="import-feedback" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2002;padding:1em 1.5em;background:#16a34a;color:#fff;border-radius:6px;font-size:1.1em;box-shadow:0 2px 8px rgba(0,0,0,0.12)"></div>
+    <script src="scripts/sidebar-toggle.js"></script>
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/dataStore.js"></script>
+    <script src="scripts/loansStore.js"></script>
+    <script src="scripts/sync-portal.js"></script>
+</body>
+</html>

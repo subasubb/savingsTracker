@@ -7,18 +7,28 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
-<body>
+<body class="with-sidebar">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html" class="sidebar-link" data-tooltip="PO Investment">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span class="sidebar-label">PO Investment</span>
+        </a>
+        <a href="loans-home.html" class="sidebar-link" data-tooltip="Private Loans">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span class="sidebar-label">Private Loans</span>
+        </a>
+        <a href="sync-portal.html" class="sidebar-link" data-tooltip="Sync">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="sidebar-label">Sync</span>
+        </a>
+        <a href="settings.html" class="sidebar-link active" data-tooltip="Settings">
+            <i class="fa-solid fa-gear"></i>
+            <span class="sidebar-label">Settings</span>
+        </a>
+    </div>
+
     <header class="site-header">
-        <h1>Savings Tracker</h1>
-        <nav class="site-nav">
-            <a href="index.html"><i class="fa-solid fa-home"></i> Home</a>
-            <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
-            <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
-            <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
-            <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
-            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
-            <a href="settings.html" aria-current="page"><i class="fa-solid fa-gear"></i> Settings</a>
-        </nav>
+        <h1 id="app-title" style="cursor:pointer;">Savings Tracker</h1>
     </header>
     <main class="content">
         <section class="form-section" aria-labelledby="settings-heading" style="max-width: 560px;">
@@ -33,6 +43,10 @@
                     <label>
                         <span>Maturity alert window (days)</span>
                         <input type="number" id="setting-maturity-days" min="1" step="1" placeholder="30">
+                    </label>
+                    <label>
+                        <span>Overdue loan alert (days)</span>
+                        <input type="number" id="setting-overdue-days" min="1" step="1" placeholder="7">
                     </label>
                     <label>
                         <span>Interest alert window (days)</span>
@@ -89,9 +103,11 @@
         </section>
     </main>
 
+    <script src="scripts/sidebar-toggle.js"></script>
     <script>
     (function(){
         const matDaysEl = document.getElementById('setting-maturity-days');
+        const overdueEl = document.getElementById('setting-overdue-days');
         const intDaysEl = document.getElementById('setting-interest-days');
         const toastSEl = document.getElementById('setting-toast-s');
         const maxEl = document.getElementById('setting-alert-max');
@@ -108,7 +124,7 @@
         const feedback = document.getElementById('settings-feedback');
 
         function setAlertFieldsEnabled(enabled) {
-            [matDaysEl, intDaysEl, toastSEl, maxEl].forEach(el => {
+            [matDaysEl, overdueEl, intDaysEl, toastSEl, maxEl].forEach(el => {
                 el.readOnly = !enabled;
                 el.disabled = !enabled;
                 if (!enabled) {
@@ -119,80 +135,121 @@
             });
         }
 
-        function setPreview(el, color){
-            if (el) el.style.backgroundColor = color;
-        }
+        function setPreview(el, color){ if (el) el.style.backgroundColor = color; }
 
-        function load(){
-            const mdays = Number(localStorage.getItem('maturity_alert_days'));
-            const idays = Number(localStorage.getItem('interest_alert_days'));
-            const toastS = Number(localStorage.getItem('alert_toast_s'));
-            const max = Number(localStorage.getItem('alert_max'));
+        // Unified settings stored under 'settings' key. Migrate from legacy keys on load.
+        function readSettings() {
+            try {
+                const raw = localStorage.getItem('settings');
+                if (raw) return JSON.parse(raw);
+            } catch (e) { console.warn('Could not parse settings', e); }
+            // Build from legacy keys if present
+            const s = {};
+            const md = Number(localStorage.getItem('maturity_alert_days'));
+            const od = Number(localStorage.getItem('overdue_alert_days'));
+            const id = Number(localStorage.getItem('interest_alert_days'));
+            const ts = Number(localStorage.getItem('alert_toast_s'));
+            const mx = Number(localStorage.getItem('alert_max'));
             const en = localStorage.getItem('alerts_enabled');
             const scss = localStorage.getItem('scss_quarterly');
-            const tInv = localStorage.getItem('chart_type_invest') || '';
-            const tInt = localStorage.getItem('chart_type_interest') || '';
-            const c1 = localStorage.getItem('chart_color_1') || '';
-            const c2 = localStorage.getItem('chart_color_2') || '';
-            if (c1) color1El.value = c1;
-            if (c2) color2El.value = c2;
-            setPreview(chartPreview1, color1El.value);
-            setPreview(chartPreview2, color2El.value);
-
-            matDaysEl.value = Number.isFinite(mdays) && mdays>0 ? String(mdays) : '';
-            intDaysEl.value = Number.isFinite(idays) && idays>0 ? String(idays) : '';
-            toastSEl.value = Number.isFinite(toastS) && toastS>0 ? String(toastS) : '';
-            maxEl.value = Number.isFinite(max) && max>0 ? String(max) : '';
-            enabledSwitch.checked = en === null ? true : (en==='1'||en==='true');
-            setAlertFieldsEnabled(enabledSwitch.checked);
-            scssEl.value = scss === null ? '1' : (scss==='1'||scss==='true'? '1':'0');
-            if (tInv) typeInvEl.value = tInv;
-            if (tInt) typeIntEl.value = tInt;
+            const tInv = localStorage.getItem('chart_type_invest');
+            const tInt = localStorage.getItem('chart_type_interest');
+            const c1 = localStorage.getItem('chart_color_1');
+            const c2 = localStorage.getItem('chart_color_2');
+            if (Number.isFinite(md) && md>0) s.maturity_alert_days = md;
+            if (Number.isFinite(od) && od>0) s.overdue_alert_days = od;
+            if (Number.isFinite(id) && id>0) s.interest_alert_days = id;
+            if (Number.isFinite(ts) && ts>0) s.alert_toast_s = ts;
+            if (Number.isFinite(mx) && mx>0) s.alert_max = mx;
+            if (en !== null) s.alerts_enabled = (en==='1' || en==='true');
+            if (scss !== null) s.scss_quarterly = (scss==='1' || scss==='true');
+            if (tInv) s.chart_type_invest = tInv;
+            if (tInt) s.chart_type_interest = tInt;
+            if (c1) s.chart_color_1 = c1;
+            if (c2) s.chart_color_2 = c2;
+            if (Object.keys(s).length > 0) {
+                try { localStorage.setItem('settings', JSON.stringify(s)); } catch(e){ console.warn('Could not persist migrated settings', e); }
+            }
+            return s;
         }
 
-        function save(){
+        function applyToForm(s) {
+            if (!s) s = {};
+            if (s.chart_color_1) color1El.value = s.chart_color_1;
+            if (s.chart_color_2) color2El.value = s.chart_color_2;
+            setPreview(chartPreview1, color1El.value);
+            setPreview(chartPreview2, color2El.value);
+            matDaysEl.value = Number.isFinite(Number(s.maturity_alert_days)) && s.maturity_alert_days>0 ? String(s.maturity_alert_days) : '';
+            overdueEl.value = Number.isFinite(Number(s.overdue_alert_days)) && s.overdue_alert_days>0 ? String(s.overdue_alert_days) : '';
+            intDaysEl.value = Number.isFinite(Number(s.interest_alert_days)) && s.interest_alert_days>0 ? String(s.interest_alert_days) : '';
+            toastSEl.value = Number.isFinite(Number(s.alert_toast_s)) && s.alert_toast_s>0 ? String(s.alert_toast_s) : '';
+            maxEl.value = Number.isFinite(Number(s.alert_max)) && s.alert_max>0 ? String(s.alert_max) : '';
+            enabledSwitch.checked = s.alerts_enabled === undefined ? true : !!s.alerts_enabled;
+            setAlertFieldsEnabled(enabledSwitch.checked);
+            scssEl.value = s.scss_quarterly === undefined ? '1' : (s.scss_quarterly ? '1' : '0');
+            if (s.chart_type_invest) typeInvEl.value = s.chart_type_invest;
+            if (s.chart_type_interest) typeIntEl.value = s.chart_type_interest;
+        }
+
+        function saveSettings() {
+            const s = {};
             const md = Number(matDaysEl.value);
+            const od = Number(overdueEl.value);
             const id = Number(intDaysEl.value);
             const ts = Number(toastSEl.value);
             const mx = Number(maxEl.value);
-            const en = enabledSwitch.checked ? '1' : '0';
-            const sc = scssEl.value;
+            const en = enabledSwitch.checked ? true : false;
+            const sc = scssEl.value === '1';
             const tInv = typeInvEl.value;
             const tInt = typeIntEl.value;
             const c1 = color1El.value;
             const c2 = color2El.value;
-            if (Number.isFinite(md) && md>0) localStorage.setItem('maturity_alert_days', String(md)); else localStorage.removeItem('maturity_alert_days');
-            if (Number.isFinite(id) && id>0) localStorage.setItem('interest_alert_days', String(id)); else localStorage.removeItem('interest_alert_days');
-            if (Number.isFinite(ts) && ts>0) localStorage.setItem('alert_toast_s', String(ts)); else localStorage.removeItem('alert_toast_s');
-            if (Number.isFinite(mx) && mx>0) localStorage.setItem('alert_max', String(mx)); else localStorage.removeItem('alert_max');
-            localStorage.setItem('alerts_enabled', en==='1' ? '1' : '0');
-            localStorage.setItem('scss_quarterly', sc==='1' ? '1' : '0');
-            localStorage.setItem('chart_type_invest', tInv);
-            localStorage.setItem('chart_type_interest', tInt);
-            localStorage.setItem('chart_color_1', c1);
-            localStorage.setItem('chart_color_2', c2);
-            setPreview(chartPreview1, c1);
-            setPreview(chartPreview2, c2);
-            feedback.textContent = 'Settings saved.';
+            if (Number.isFinite(md) && md>0) s.maturity_alert_days = md;
+            if (Number.isFinite(od) && od>0) s.overdue_alert_days = od;
+            if (Number.isFinite(id) && id>0) s.interest_alert_days = id;
+            if (Number.isFinite(ts) && ts>0) s.alert_toast_s = ts;
+            if (Number.isFinite(mx) && mx>0) s.alert_max = mx;
+            s.alerts_enabled = en;
+            s.scss_quarterly = sc;
+            s.chart_type_invest = tInv;
+            s.chart_type_interest = tInt;
+            s.chart_color_1 = c1;
+            s.chart_color_2 = c2;
+            try { localStorage.setItem('settings', JSON.stringify(s)); feedback.textContent = 'Settings saved.'; } catch(e){ feedback.textContent = 'Failed to save settings.'; }
         }
 
         function reset(){
-            ['maturity_alert_days','interest_alert_days','alert_toast_s','alert_max','alerts_enabled','scss_quarterly','chart_type_invest','chart_type_interest','chart_color_1','chart_color_2'].forEach(k=>localStorage.removeItem(k));
-            load();
+            // Remove unified settings key and legacy keys
+            ['settings','maturity_alert_days','overdue_alert_days','interest_alert_days','alert_toast_s','alert_max','alerts_enabled','scss_quarterly','chart_type_invest','chart_type_interest','chart_color_1','chart_color_2'].forEach(k=>localStorage.removeItem(k));
+            const s = readSettings();
+            applyToForm(s);
             feedback.textContent = 'Settings reset to defaults.';
         }
 
-        form.addEventListener('submit', (e)=>{ e.preventDefault(); save(); });
+        // Wire events
+        form.addEventListener('submit', (e)=>{ e.preventDefault(); saveSettings(); });
         resetBtn.addEventListener('click', reset);
         color1El.addEventListener('input', ()=>{ setPreview(chartPreview1, color1El.value); });
         color2El.addEventListener('input', ()=>{ setPreview(chartPreview2, color2El.value); });
-        enabledSwitch.addEventListener('change', function(){
-            setAlertFieldsEnabled(this.checked);
-        });
-        load();
-        const yearEl = document.getElementById('copyright-year');
-        if (yearEl) yearEl.textContent = new Date().getFullYear();
+        enabledSwitch.addEventListener('change', function(){ setAlertFieldsEnabled(this.checked); });
+        // Load settings into form
+        const existing = readSettings();
+        applyToForm(existing);
+    })();
+    (function(){
+        const h1 = document.getElementById('app-title');
+        if (h1) {
+            h1.addEventListener('click', function(){
+                window.location.href = 'home.html';
+            });
+            h1.addEventListener('keypress', function(e){
+                if (e.key === 'Enter') window.location.href = 'home.html';
+            });
+            h1.setAttribute('tabindex', '0');
+        }
     })();
     </script>
+
+    <script src="scripts/utils.js"></script>
 </body>
 </html>
