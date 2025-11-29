@@ -1,44 +1,58 @@
 # Release Notes
 
+## *v2.3.2*
+- Fixed preview issue for loan summary in report
+- Fixed other minor bugs
+
+## *v2.3.1*
+- Fixed issue while downloading reports
+- Report can be generated for specific person
+- Added preview button to preview the report before downloading
+
+## *v2.3.0*
+- Added Report tab for taking report in EXCEL/PDF
+- Fixed interest calculation in loan module
+- Fixed multiple alert issues in the loan module
+
 ## *v2.2.1*
 - Removed unused files
-- Fixed minors bugs
-- Fixed accordian issue in savings module
-- Fixed alert issues in loan module
+- Fixed minor bugs
+- Fixed accordion issue in the savings module
+- Fixed alert issues in the loan module
 
 ## *v2.2.0*
-- Interest will be auto calculated in loan module
-- Added active loan and interest in cards for easy tracking
+- Interest is now automatically calculated in the loan module
+- Added active loan and interest cards for easy tracking
 - Improved the overall UI
 
 ## *v2.1.2*
 - Improved UI and overall performance
-- Sidebar issue fixed
+- Fixed sidebar issue
 
 ## *v2.1.1*
-- Fixed interest calculation issue in loan module
-- Fixed local storage data not deleting while delete loan in loan module
+- Fixed interest calculation issue in the loan module
+- Fixed local storage data not being deleted when a loan is deleted in the loan module
 - Fixed sync page issues
-- Fixed alignment for tables in loan module
+- Fixed alignment for tables in the loan module
 
 ## *v2.1.0*
-- Moved the Sync tab to side bar and export can be done in module wise
-- Organize the local storage
+- Moved the Sync tab to the sidebar. Exports can now be done per module
+- Organized local storage
 
 ## *v2.0.1*
-- Fixed interest prorating and close/partial-close edge cases in loan module
-- Fixed local storage issues while closing the loans
-- UI Summary cards and tables visual polish
+- Fixed interest prorating and edge cases for closing/partially-closing loans in the loan module
+- Fixed local storage issues when closing loans
+- Polished UI for summary cards and tables
 
 ## *v2.0.0*
-- ***2.0 release!**
-- Introduce private Loans module for managing loans and monthly interest tracking
-- Manage each person loans and complete payment history
-- Introduce common setting for both Savings and loan 
-- Added side bar to switch between modules
+- ***2.0 release!***
+- Introduced a private Loans module for managing loans and monthly interest tracking
+- Manage each person's loans and complete payment history
+- Introduced a common settings page for both Savings and Loan modules
+- Added a sidebar to switch between modules
 
 ## *v1.5.2*
-- Fixed alignment issuse
+- Fixed alignment issues
 - Enhanced UI
 
 ## *v1.5.1*
@@ -47,8 +61,8 @@
 - Improved overall performance
 
 ## *v1.5.0*
-- Added Expand/Collapse option for Savings summary 
-- Added Top button in savings summary
+- Added expand/collapse option for Savings summary
+- Added a 'scroll to top' button in savings summary
 - Fixed minor issues
 - Improved UI
 
@@ -56,41 +70,41 @@
 - Fixed SCSS interest calculation
 - Fixed tax calculation issue
 - Fixed alignment issue
-- Added tax calculation Breakdown
+- Added tax calculation breakdown
 
 ## *v1.4.0*
-- Added Setting to manage the alerts
-- Customise graph type and color in settings
-- Added Support for mobile view
+- Added a settings page to manage alerts
+- Customize graph type and color in settings
+- Added support for mobile view
 
 ## *v1.3.1*
-- Bug Fixes
+- Bug fixes
 
 ## *v1.3.0*
-- Added comparison graph for Investment and Interest
-- Add/Remove custom names, saving types, and interest types directly in the Manage form.
+- Added a comparison graph for Investment and Interest
+- Add/remove custom names, saving types, and interest types directly in the manage form
 
 ## *v1.2.2*
-- Various Bug fixes and UI Improvement
+- Various bug fixes and UI improvements
 
 ## *v1.2.1*
-- UI Improvement
-- Bug fixes and performance Improvement
-- Added ReleaseNote and ReadMe files
+- UI improvements
+- Bug fixes and performance improvements
+- Added Release Notes and README files
 
 ## *v1.2.0*
-- Maturity date alerts with dismissable flash messages
-- Added Icons for menus
+- Maturity date alerts with dismissible flash messages
+- Added icons for menus
 
 ## *v1.1.0*
- - Tax calculation (old/new regime) integrated and results table
- - Sync Data: backup & transfer data between browsers/devices via JSON import/export (no login or backend required)
+ - Integrated tax calculation (old/new regime) with a results table
+ - Sync Data: Backup & transfer data between browsers/devices via JSON import/export (no login or backend required)
 
 ## *v1.0.1*
-- Bug fixes and performance Improvement
+- Bug fixes and performance improvements
 
 ## *v1.0.0 (2024-06-07)*
-- ***Initial release!**
+- ***Initial release!***
 - Modern, fully responsive interface – tested on desktop
 - Family savings dashboard with summary table, maturity timeline and person-wise drill-down
 

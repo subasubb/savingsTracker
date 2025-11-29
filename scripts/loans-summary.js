@@ -12,25 +12,40 @@
         }
 
         const byPerson = {};
+        // Build closed sums map so we can compute remaining per loan accurately
+        const allClosed = LoansStore.getClosedLoans() || [];
+        const closedSumMap = allClosed.reduce((map, c) => { map[c.loanId] = (map[c.loanId] || 0) + (Number(c.closedAmount) || 0); return map; }, {});
+
         loans.forEach(l => {
             const p = l.person || 'Unknown';
             if (!byPerson[p]) byPerson[p] = { totalActive:0, totalInterest:0, count:0 };
-            // active if not paid - be tolerant of string values like 'true'/'1'
+            // Determine remaining amount for this loan after any closed entries
+            const closedForLoan = closedSumMap[l.id] || 0;
+            const baseAmount = Number(l.amount || 0);
+            const remaining = Math.max(0, baseAmount - closedForLoan);
+            // Only include remaining if loan not marked fully closed (be tolerant of string values)
             const paidVal = l.closed;
             const isPaid = (paidVal === true || paidVal === 'true' || paidVal === '1' || paidVal === 1);
-            if (!isPaid) byPerson[p].totalActive += Number(l.amount||0);    
-            byPerson[p].interestPercent = l.interestPercent || 0;
+            if (!isPaid && remaining > 0) {
+                byPerson[p].totalActive += remaining;
+                byPerson[p].totalInterest += remaining * (Number(l.interestPercent || 0) / 100);
+            }
             byPerson[p].count++;
         });
 
+        // compute totals across all persons
+        const totalLoansAll = Object.keys(byPerson).reduce((s, k) => s + (Number(byPerson[k].totalActive) || 0), 0);
+        const totalInterestAll = Object.keys(byPerson).reduce((s, k) => s + (Number(byPerson[k].totalInterest) || 0), 0);
+
+        // render per-person rows
         const rows = Object.keys(byPerson).sort().map((p, i) => {
             const info = byPerson[p];
             // subtract closed amounts/interest for this person
             const closedEntries = LoansStore.getClosedLoansByPerson(p) || [];
             const closedAmountSum = closedEntries.reduce((s, c) => s + (Number(c.closedAmount) || 0), 0);
             const closedInterestSum = closedEntries.reduce((s, c) => s + (Number(c.interestAmount) || 0), 0);
-            const activeAdjusted = Math.max(0, Number(info.totalActive) - closedAmountSum);
-            const interestAdjusted = info.interestPercent * activeAdjusted / 100;
+            const activeAdjusted = Math.max(0, Number(info.totalActive));
+            const interestAdjusted = Number(info.totalInterest || 0);
             return `
                 <tr>
                     <td>${i+1}</td>
@@ -42,6 +57,15 @@
         }).join('');
 
         tbody.innerHTML = rows;
+
+        // Render totals-summary similar to PO totals-summary box if present
+        const totalsBox = document.getElementById('totals-summary');
+        if (totalsBox) {
+            totalsBox.innerHTML = `
+                <span><b>Total Loan (Active)</b> ${formatCurr(totalLoansAll)}</span>
+                <span><b>Total Interest</b> ${formatCurr(totalInterestAll)}</span>
+            `;
+        }
     }
 
     render();

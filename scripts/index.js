@@ -11,12 +11,20 @@ const AlertConfig = {
   get maturityDays() {
     const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
     const v = s.maturity_alert_days !== undefined ? Number(s.maturity_alert_days) : Number(localStorage.getItem('maturity_alert_days'));
-    return Number.isFinite(v) && v > 0 ? v : 30;
+    if (Number.isFinite(v)) {
+      // allow explicit 0 to disable maturity alerts
+      return v >= 0 ? v : 30;
+    }
+    return 30;
   },
   get interestDays() {
     const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
     const v = s.interest_alert_days !== undefined ? Number(s.interest_alert_days) : Number(localStorage.getItem('interest_alert_days'));
-    return Number.isFinite(v) && v > 0 ? v : 30;
+    if (Number.isFinite(v)) {
+      // allow explicit 0 to disable interest alerts
+      return v >= 0 ? v : 30;
+    }
+    return 30;
   },
   get toastMs() {
     const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};

@@ -152,23 +152,32 @@
         // Compute totals and closed sums
         const activeLoansTable = loans.filter(l => !(l.closed === true || l.closed === 'true' || l.closed === 1));
         const activeLoanAmount = activeLoansTable.reduce((s,l) => s + (Number(l.amount)||0), 0);
-        const interestPercentage = activeLoansTable.reduce((s,l) => s + (Number(l.interestPercent)||0), 0);
 
-        // Get closed entries for this person
+        // Get closed entries for this person (used to compute remaining per-loan amounts)
         const closedEntries = LoansStore.getClosedLoansByPerson(person) || [];
         const closedAmountSum = closedEntries.reduce((s, c) => s + (Number(c.closedAmount) || 0), 0);
         const closedInterestSum = closedEntries.reduce((s, c) => s + (Number(c.interestAmount) || 0), 0);
 
-        // Update top summary
-        if (personSummaryAmountEl) personSummaryAmountEl.textContent = activeLoanAmount== 0 ?  0 : Number(activeLoanAmount-closedAmountSum).toLocaleString('en-IN', {maximumFractionDigits:2});
-        if (personSummaryInterestEl) personSummaryInterestEl.textContent = activeLoanAmount== 0 ?  0 : Number((activeLoanAmount-closedAmountSum)*interestPercentage/100).toLocaleString('en-IN', {maximumFractionDigits:2});
-
-        // Build a map of closed sums for quick lookup per loan
+        // Build a closed-sum map for per-loan remaining calculations (single source)
         const allClosedEntries = LoansStore.getClosedLoans() || [];
         const closedSumMap = allClosedEntries.reduce((map, c) => {
             map[c.loanId] = (map[c.loanId] || 0) + (Number(c.closedAmount) || 0);
             return map;
         }, {});
+
+        // Compute total interest for active loans as sum of (remaining_amount * interestPercent / 100)
+        const totalActiveInterest = activeLoansTable.reduce((sum, l) => {
+            const closedForLoan = closedSumMap[l.id] || 0;
+            const remaining = Math.max(0, (Number(l.amount) || 0) - closedForLoan);
+            const perLoanInterest = remaining * (Number(l.interestPercent) || 0) / 100;
+            return sum + perLoanInterest;
+        }, 0);
+
+        // Update top summary
+        if (personSummaryAmountEl) personSummaryAmountEl.textContent = activeLoanAmount == 0 ? 0 : Number(activeLoanAmount - closedAmountSum).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        if (personSummaryInterestEl) personSummaryInterestEl.textContent = activeLoanAmount == 0 ? 0 : Number(totalActiveInterest).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+        // closedSumMap already available above
 
         // Render all loans; for each loan compute remaining amount (amount - closedSum)
         const rows = loans.map((l, i) => {
@@ -317,13 +326,15 @@
             historyList.textContent = 'No monthly interest payments recorded.';
         } else {
             aggregated.sort((a,b) => b.month.localeCompare(a.month));
+            // compute total interest paid across displayed months
+            const totalPaid = aggregated.reduce((s, mp) => s + (Number(mp.interest) || 0), 0);
             historyList.innerHTML = '<div class="responsive-table"><table><thead><tr><th>#</th><th>Month</th><th>Paid On</th><th>Interest Paid</th></tr></thead><tbody>' +
                 aggregated.map((mp, idx) => {
                     const monthDate = new Date(mp.month + '-01');
                     const monthName = monthDate.toLocaleString('en-US', { month: 'short', year: 'numeric' });
                     return `<tr><td style="text-align:center">${idx+1}</td><td style="text-align:center">${monthName}</td><td style="text-align:center">${formatDateLocal(mp.paidOn)}</td><td style="text-align:center">${Number(mp.interest||0).toLocaleString('en-IN',{maximumFractionDigits:2})}</td></tr>`;
                 }).join('') +
-                '</tbody></table></div>';
+                `</tbody><tfoot><tr><th colspan="3" style="text-align:right">Total Interest Paid</th><th style="text-align:center">₹ ${Number(totalPaid).toLocaleString('en-IN',{maximumFractionDigits:2})}</th></tr></tfoot></table></div>`;
         }
 
         // Render closed loans table and totals
@@ -425,7 +436,14 @@
             }
             // Close modal, refresh UI (history and closed table). Do not update loan rows.
             closeModal();
-            showNotify('Loan closed and payment recorded.', 'success');
+
+            if(remaining == closedAmount) {
+                showPopup(`<strong>Loan closed fully.</strong>`, 'Loan Closed');
+            } else {
+                showPopup(`<strong>Loan closed Partially.</strong>`, 'Partial Closure Recorded');
+         
+            }
+
             render();
             return;
         }
@@ -458,6 +476,53 @@
         btn.onclick = () => el.remove();
         notifyContainer.appendChild(el);
         setTimeout(()=>{ if (el.isConnected) el.remove(); }, 6000);
+    }
+
+    // Simple centered popup for important messages (modal-like)
+    function showPopup(message, title) {
+        // Create overlay
+        const overlay = document.createElement('div');
+        overlay.style.position = 'fixed';
+        overlay.style.left = '0';
+        overlay.style.top = '0';
+        overlay.style.right = '0';
+        overlay.style.bottom = '0';
+        overlay.style.background = 'rgba(0,0,0,0.5)';
+        overlay.style.display = 'flex';
+        overlay.style.alignItems = 'center';
+        overlay.style.justifyContent = 'center';
+        overlay.style.zIndex = 9999;
+
+        const box = document.createElement('div');
+        box.style.background = 'var(--bg, #fff)';
+        box.style.color = 'var(--fg, #000)';
+        box.style.padding = '1.2rem';
+        box.style.borderRadius = '8px';
+        box.style.maxWidth = '480px';
+        box.style.width = '90%';
+        box.style.boxShadow = '0 8px 24px rgba(0,0,0,0.2)';
+
+        if (title) {
+            const h = document.createElement('h3');
+            h.textContent = title;
+            h.style.marginTop = '0';
+            box.appendChild(h);
+        }
+
+        const p = document.createElement('div');
+        p.innerHTML = message;
+        p.style.margin = '0.6rem 0 1rem 0';
+        box.appendChild(p);
+
+        const ok = document.createElement('button');
+        ok.textContent = 'OK';
+        ok.className = 'primary-btn';
+        ok.style.marginLeft = 'auto';
+        ok.onclick = () => { overlay.remove(); };
+        box.appendChild(ok);
+
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
     }
 
     // close modal on overlay click

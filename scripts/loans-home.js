@@ -193,6 +193,18 @@
 
     function showNotify(message, type){
         const notifyContainer = ensureNotifyContainer();
+        // Check if this exact message already exists (deduplicate)
+        const existing = Array.from(notifyContainer.children).find(n => {
+            const textContent = n.textContent || '';
+            // Extract message text (removing close button "×" symbol)
+            const msgOnly = textContent.replace(/\s*×\s*$/, '').trim();
+            const incomingText = message.replace(/<[^>]*>/g, ''); // strip HTML for comparison
+            return msgOnly === incomingText;
+        });
+        if (existing) {
+            // Message already displayed, reset its timeout by removing and re-adding
+            existing.remove();
+        }
         const el = document.createElement('div');
         el.className = 'notify';
         el.innerHTML = `${message}<button type="button" class="notify-close" aria-label="Close">&times;</button>`;

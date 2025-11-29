@@ -21,6 +21,10 @@
             <i class="fa-solid fa-arrows-rotate"></i>
             <span class="sidebar-label">Sync</span>
         </a>
+        <a href="report.html" class="sidebar-link" data-tooltip="Report">
+            <i class="fa-solid fa-chart-bar"></i>
+            <span class="sidebar-label">Report</span>
+        </a>
         <a href="settings.html" class="sidebar-link active" data-tooltip="Settings">
             <i class="fa-solid fa-gear"></i>
             <span class="sidebar-label">Settings</span>
@@ -42,15 +46,15 @@
                     </label>
                     <label>
                         <span>Maturity alert window (days)</span>
-                        <input type="number" id="setting-maturity-days" min="1" step="1" placeholder="30">
+                        <input type="number" id="setting-maturity-days" min="0" step="1" placeholder="30">
                     </label>
                     <label>
                         <span>Overdue loan alert (days)</span>
-                        <input type="number" id="setting-overdue-days" min="1" step="1" placeholder="7">
+                        <input type="number" id="setting-overdue-days" min="0" step="1" placeholder="7">
                     </label>
                     <label>
                         <span>Interest alert window (days)</span>
-                        <input type="number" id="setting-interest-days" min="1" step="1" placeholder="30">
+                        <input type="number" id="setting-interest-days" min="0" step="1" placeholder="30">
                     </label>
                     <label>
                         <span>Toast duration (seconds)</span>
