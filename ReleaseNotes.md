@@ -3,6 +3,7 @@
 ## *v2.3.2*
 - Fixed preview issue for loan summary in report
 - Fixed other minor bugs
+- Savings summary will have current FY Sum interest
 
 ## *v2.3.1*
 - Fixed issue while downloading reports

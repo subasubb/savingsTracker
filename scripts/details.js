@@ -252,7 +252,9 @@ function renderFamilyTotals() {
     const todayISO = new Date().toISOString().slice(0,10);
     let totalInvestment = 0;
     let totalAnnualInterest = 0;
+    let totalCurrentFyInterest = 0;
     const people = getPersonNames();
+    const currentFY = FY.getCurrentFyLabel();
 
     people.forEach(name => {
         const savings = getSavingsByPerson(name);
@@ -272,13 +274,18 @@ function renderFamilyTotals() {
                     amt *= 4;
                 }
                 totalAnnualInterest += amt;
+                // Check if event belongs to current FY
+                const fyBounds = FY.getFyBoundsForDate(ev.date);
+                if (fyBounds.label === currentFY) {
+                    totalCurrentFyInterest += amt;
+                }
             }
         });
     });
 
     box.innerHTML = `
         <span><b>Active Principal</b> ${formatCurrency(totalInvestment)}</span>
-        <span><b>Annual Interest</b> ${formatCurrency(totalAnnualInterest)}</span>
+        <span><b>Current FY Interest</b> ${formatCurrency(totalCurrentFyInterest)}</span>
     `;
 }
 
