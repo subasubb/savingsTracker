@@ -1,11 +1,13 @@
 (function(){
-const { formatCurrency, formatDate, sortSavingsByMaturity } = window.Utils;
+const { formatDate, sortSavingsByMaturity } = window.Utils;
 const { getSavingsByPerson } = window.SavingsStore;
 const FY = window.InterestFY;
 const NAMES = ["Abi", "Banumathi", "Subash", "Subbaian"];
 const SAVINGS_COLS = ["sno", "savingType", "amount", "interest", "interestType", "investmentDate", "maturityDate", "status"];
 const FY_COLS = ["date", "savingType", "interestType", "interest"];
 let currentPersonOrder = [];
+
+function formatCurrency(v){ return (Number(v)||0).toLocaleString('en-IN',{maximumFractionDigits:2}); }
 
 function safeId(name) {
     if (!name) return '';

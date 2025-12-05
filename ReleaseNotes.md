@@ -1,5 +1,10 @@
 # Release Notes
 
+## *v2.3.3*
+- Fixed bug for not displaying document details in loan summary
+- Separate alerts can be used for loan and savings
+- Fixed minor bugs and alignment issues
+
 ## *v2.3.2*
 - Fixed preview issue for loan summary in report
 - Fixed other minor bugs

@@ -44,12 +44,21 @@
                         <span>Enable alerts</span>
                         <input type="checkbox" id="setting-alert-enabled-switch" />
                     </label>
+                    <!-- Separate toggles for savings and loan alerts -->
+                    <label class="switch-label">
+                        <span>Savings alerts</span>
+                        <input type="checkbox" id="setting-savings-alerts-enabled" />
+                    </label>
+                    <label class="switch-label">
+                        <span>Loan interest overdue alerts</span>
+                        <input type="checkbox" id="setting-loan-alerts-enabled" />
+                    </label>
                     <label>
                         <span>Maturity alert window (days)</span>
                         <input type="number" id="setting-maturity-days" min="0" step="1" placeholder="30">
                     </label>
                     <label>
-                        <span>Overdue loan alert (days)</span>
+                        <span>Overdue loan Interest alert (days)</span>
                         <input type="number" id="setting-overdue-days" min="0" step="1" placeholder="7">
                     </label>
                     <label>
@@ -116,6 +125,8 @@
         const toastSEl = document.getElementById('setting-toast-s');
         const maxEl = document.getElementById('setting-alert-max');
         const enabledSwitch = document.getElementById('setting-alert-enabled-switch');
+        const savingsAlertsSwitch = document.getElementById('setting-savings-alerts-enabled');
+        const loanAlertsSwitch = document.getElementById('setting-loan-alerts-enabled');
         const scssEl = document.getElementById('setting-scss-quarterly');
         const typeInvEl = document.getElementById('setting-chart-type-invest');
         const typeIntEl = document.getElementById('setting-chart-type-interest');
@@ -127,16 +138,36 @@
         const resetBtn = document.getElementById('settings-reset');
         const feedback = document.getElementById('settings-feedback');
 
-        function setAlertFieldsEnabled(enabled) {
-            [matDaysEl, overdueEl, intDaysEl, toastSEl, maxEl].forEach(el => {
-                el.readOnly = !enabled;
-                el.disabled = !enabled;
-                if (!enabled) {
-                    el.classList.add('input-disabled');
-                } else {
-                    el.classList.remove('input-disabled');
-                }
+        // Update fields state based on main and per-type switches
+        function updateFieldsState() {
+            const mainEnabled = !!enabledSwitch.checked;
+
+            if (!mainEnabled) {
+                // when main switch is off, turn off children and disable them
+                savingsAlertsSwitch.checked = false;
+                loanAlertsSwitch.checked = false;
+                savingsAlertsSwitch.disabled = true;
+                loanAlertsSwitch.disabled = true;
+            } else {
+                // enable child switches when main is on
+                savingsAlertsSwitch.disabled = false;
+                loanAlertsSwitch.disabled = false;
+            }
+
+            const savingsActive = mainEnabled && !!savingsAlertsSwitch.checked;
+            const loanActive = mainEnabled && !!loanAlertsSwitch.checked;
+
+            // Maturity, interest, toast and max are controlled by savings alerts
+            [matDaysEl, intDaysEl, toastSEl, maxEl].forEach(el => {
+                el.readOnly = !savingsActive;
+                el.disabled = !savingsActive;
+                if (!savingsActive) el.classList.add('input-disabled'); else el.classList.remove('input-disabled');
             });
+
+            // Overdue days controlled by loan alerts
+            overdueEl.readOnly = !loanActive;
+            overdueEl.disabled = !loanActive;
+            if (!loanActive) overdueEl.classList.add('input-disabled'); else overdueEl.classList.remove('input-disabled');
         }
 
         function setPreview(el, color){ if (el) el.style.backgroundColor = color; }
@@ -166,6 +197,8 @@
             if (Number.isFinite(ts) && ts>0) s.alert_toast_s = ts;
             if (Number.isFinite(mx) && mx>0) s.alert_max = mx;
             if (en !== null) s.alerts_enabled = (en==='1' || en==='true');
+            s.savings_alerts_enabled = s.savings_alerts_enabled !== undefined ? s.savings_alerts_enabled : true;
+            s.loan_alerts_enabled = s.loan_alerts_enabled !== undefined ? s.loan_alerts_enabled : true;
             if (scss !== null) s.scss_quarterly = (scss==='1' || scss==='true');
             if (tInv) s.chart_type_invest = tInv;
             if (tInt) s.chart_type_interest = tInt;
@@ -189,7 +222,9 @@
             toastSEl.value = Number.isFinite(Number(s.alert_toast_s)) && s.alert_toast_s>0 ? String(s.alert_toast_s) : '';
             maxEl.value = Number.isFinite(Number(s.alert_max)) && s.alert_max>0 ? String(s.alert_max) : '';
             enabledSwitch.checked = s.alerts_enabled === undefined ? true : !!s.alerts_enabled;
-            setAlertFieldsEnabled(enabledSwitch.checked);
+            savingsAlertsSwitch.checked = s.savings_alerts_enabled === undefined ? true : !!s.savings_alerts_enabled;
+            loanAlertsSwitch.checked = s.loan_alerts_enabled === undefined ? true : !!s.loan_alerts_enabled;
+            updateFieldsState();
             scssEl.value = s.scss_quarterly === undefined ? '1' : (s.scss_quarterly ? '1' : '0');
             if (s.chart_type_invest) typeInvEl.value = s.chart_type_invest;
             if (s.chart_type_interest) typeIntEl.value = s.chart_type_interest;
@@ -208,12 +243,16 @@
             const tInt = typeIntEl.value;
             const c1 = color1El.value;
             const c2 = color2El.value;
+            const sa = savingsAlertsSwitch.checked ? true : false;
+            const la = loanAlertsSwitch.checked ? true : false;
             if (Number.isFinite(md) && md>0) s.maturity_alert_days = md;
             if (Number.isFinite(od) && od>0) s.overdue_alert_days = od;
             if (Number.isFinite(id) && id>0) s.interest_alert_days = id;
             if (Number.isFinite(ts) && ts>0) s.alert_toast_s = ts;
             if (Number.isFinite(mx) && mx>0) s.alert_max = mx;
             s.alerts_enabled = en;
+            s.savings_alerts_enabled = sa;
+            s.loan_alerts_enabled = la;
             s.scss_quarterly = sc;
             s.chart_type_invest = tInv;
             s.chart_type_interest = tInt;
@@ -227,6 +266,8 @@
             ['settings','maturity_alert_days','overdue_alert_days','interest_alert_days','alert_toast_s','alert_max','alerts_enabled','scss_quarterly','chart_type_invest','chart_type_interest','chart_color_1','chart_color_2'].forEach(k=>localStorage.removeItem(k));
             const s = readSettings();
             applyToForm(s);
+            // Ensure UI reflects default state
+            updateFieldsState();
             feedback.textContent = 'Settings reset to defaults.';
         }
 
@@ -235,10 +276,27 @@
         resetBtn.addEventListener('click', reset);
         color1El.addEventListener('input', ()=>{ setPreview(chartPreview1, color1El.value); });
         color2El.addEventListener('input', ()=>{ setPreview(chartPreview2, color2El.value); });
-        enabledSwitch.addEventListener('change', function(){ setAlertFieldsEnabled(this.checked); });
+        enabledSwitch.addEventListener('change', function(){ updateFieldsState(); });
+        savingsAlertsSwitch.addEventListener('change', function(){
+            // If both children become unchecked, turn main off which will disable children
+            if (!savingsAlertsSwitch.checked && !loanAlertsSwitch.checked) {
+                enabledSwitch.checked = false;
+            }
+            updateFieldsState();
+        });
+        loanAlertsSwitch.addEventListener('change', function(){
+            // If both children become unchecked, turn main off which will disable children
+            if (!loanAlertsSwitch.checked && !savingsAlertsSwitch.checked) {
+                enabledSwitch.checked = false;
+            }
+            updateFieldsState();
+        });
+
         // Load settings into form
         const existing = readSettings();
         applyToForm(existing);
+        // Ensure fields reflect current switch states
+        updateFieldsState();
     })();
     (function(){
         const h1 = document.getElementById('app-title');

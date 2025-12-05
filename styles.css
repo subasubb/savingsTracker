@@ -166,13 +166,15 @@ select option:checked {
 }
 
 .responsive-table {
-    overflow-x: auto;
+    overflow-x: visible;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 600px;
+    min-width: auto;
 }
 
 thead {
@@ -185,7 +187,9 @@ td {
   padding: 0.85rem 1.1rem;
   text-align: center;
   border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-  white-space: nowrap;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 th {

@@ -40,7 +40,16 @@
     let isInterestPaid = false;
     let currentMonth = null;
 
-    function formatDateLocal(v){ if(!v) return '-'; try{ return new Date(v).toLocaleDateString(); }catch(e){return v;} }
+    function formatDateLocal(v){ 
+        if(!v) return '-'; 
+        try{ 
+            const date = new Date(v);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}-${month}-${year}`;
+        }catch(e){return v;} 
+    }
     
     // Calculate prorated interest based on days held
     function calculateProratedInterest(loan, closeDate){
@@ -107,11 +116,13 @@
         }
         closeSave.disabled = true;
         closeSave.style.opacity = '0.5';
-        // Set current month display
+        // Set current month display - show PREVIOUS month since that's what we're recording interest for
         const now = new Date();
         currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         if (monthDisplay) {
-            const monthName = new Date(now.getFullYear(), now.getMonth()).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+            // Show previous month
+            const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1);
+            const monthName = prevMonthDate.toLocaleString('en-US', { month: 'long', year: 'numeric' });
             monthDisplay.textContent = monthName;
         }
         // Update modal title/button text depending on mode
@@ -192,6 +203,9 @@
                     <td style="text-align:center">${Number(l.interestPercent||0).toFixed(2)}</td>
                     <td style="text-align:center">${Number(l.interest||0).toLocaleString('en-IN',{maximumFractionDigits:2})}</td>
                     <td style="text-align:center">${formatDateLocal(l.loanDate)}</td>
+                    <td style="text-align:center"><span class="status-${l.hasDocument === 'Yes' ? 'active' : 'inactive'}">${l.hasDocument}</span></td>
+                    <td>${l.documentDetails || '-'}</td>
+                    <td>${l.remarks || '-'}</td>
                 </tr>`;
         }).join('');
 
@@ -408,8 +422,15 @@
         if (!isInterestPaid) { showNotify('Please confirm interest payment before saving', 'error'); return; }
         const paidOnFinal = paidOn || closeDateInput.value || new Date().toISOString().split('T')[0];
         const interestAmount = parseFloat(interestInput.value.replace(/,/g, '')) || 0;
-        // Determine monthKey based on the paidOn date (so close can override previous month entries)
-        const monthKey = (paidOnFinal && paidOnFinal.length >= 7) ? paidOnFinal.substring(0,7) : currentMonth;
+        // Determine monthKey based on the paidOn date - record for PREVIOUS month
+        let monthKey = currentMonth;
+        if (paidOnFinal && paidOnFinal.length >= 7) {
+            const [year, month] = paidOnFinal.substring(0,7).split('-').map(Number);
+            const paidDate = new Date(year, month - 1, 1);
+            // Go back one month from the paid date
+            paidDate.setMonth(paidDate.getMonth() - 1);
+            monthKey = `${paidDate.getFullYear()}-${String(paidDate.getMonth() + 1).padStart(2, '0')}`;
+        }
         if (modalMode === 'record') {
             LoansStore.recordMonthlyInterestPayment(activeLoanId, monthKey, interestAmount, paidOnFinal, 'payment');
             // update UI on this page
@@ -419,7 +440,7 @@
         }
 
         if (modalMode === 'close') {
-            // Save monthly payment for the month of paidOn and record a 'close' action in history
+            // Save monthly payment for the PREVIOUS month and record a 'close' action in history
             LoansStore.recordMonthlyInterestPayment(activeLoanId, monthKey, interestAmount, paidOnFinal, 'close');
 
             // Do NOT mutate original loan entry. Instead only persist a closed_loans record

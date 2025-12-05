@@ -151,6 +151,13 @@
         // Instead of rendering the large inline alert section, show brief flash/toast notifications
         const alertSection = document.getElementById('unpaid-interest-alert');
         if (alertSection) alertSection.style.display = 'none';
+        // Check if loan alerts are enabled in settings
+        try {
+            const settingsRaw = localStorage.getItem('settings');
+            const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
+            if (settings.loan_alerts_enabled === false) return;
+        } catch (e) { console.warn('Could not read settings', e); }
+
 
         const loansWithUnpaid = LoansStore.getLoansWithUnpaidInterest();
         if (!loansWithUnpaid || loansWithUnpaid.length === 0) return;

@@ -98,46 +98,69 @@
         },
 
         /**
-         * Get custom person names from storage
+         * Get custom person names from storage (for loans only)
          */
         getCustomPersons: function() {
             try {
-                // Prefer shared `custom_person_names` key to match PO settings
-                try {
-                    const data = localStorage.getItem("custom_person_names") || localStorage.getItem("custom_loan_person_names");
-                    return data ? JSON.parse(data) : [];
-                } catch (err) {
-                    console.error("Error reading custom persons:", err);
-                    return [];
-                }
-            } catch (error) {
-                console.error("Error reading custom persons:", error);
+                const data = localStorage.getItem("loan_person_names");
+                return data ? JSON.parse(data) : [];
+            } catch (err) {
+                console.error("Error reading loan person names:", err);
                 return [];
             }
         },
 
         /**
-         * Add a custom person name
+         * Get all person names for loans (from storage + derived from existing loans)
+         */
+        getAllLoanPersonNames: function() {
+            const loans = readStore();
+            const fromLoans = new Set(loans.map(l => l.person).filter(Boolean));
+            const fromStorage = new Set(this.getCustomPersons());
+            return Array.from(new Set([...fromLoans, ...fromStorage])).sort();
+        },
+
+        /**
+         * Add a custom person name to loan storage
          */
         addCustomPerson: function(name) {
             if (!name) return;
             
+            const trimmed = String(name).trim();
             const persons = this.getCustomPersons();
-            if (!persons.includes(name)) {
-                persons.push(name);
-                try { localStorage.setItem("custom_person_names", JSON.stringify(persons)); } catch (e) { console.warn('Could not save custom persons', e); }
+            if (!persons.includes(trimmed)) {
+                persons.push(trimmed);
+                persons.sort((a, b) => a.localeCompare(b));
+                try { 
+                    localStorage.setItem("loan_person_names", JSON.stringify(persons)); 
+                } catch (e) { 
+                    console.warn('Could not save loan person names', e); 
+                }
             }
         },
 
         /**
-         * Remove a custom person name
+         * Remove a custom person name from loan storage (only if no loans exist for this person)
          */
         removeCustomPerson: function(name) {
             if (!name) return;
             
+            // Check if person has any loans
+            const loans = readStore();
+            const hasPerson = loans.some(l => l.person === String(name).trim());
+            if (hasPerson) {
+                console.warn(`Cannot remove person "${name}" - they have associated loans`);
+                return;
+            }
+
+            const trimmed = String(name).trim();
             const persons = this.getCustomPersons();
-            const filtered = persons.filter(p => p !== name);
-            try { localStorage.setItem("custom_person_names", JSON.stringify(filtered)); } catch (e) { console.warn('Could not save custom persons', e); }
+            const filtered = persons.filter(p => p !== trimmed);
+            try { 
+                localStorage.setItem("loan_person_names", JSON.stringify(filtered)); 
+            } catch (e) { 
+                console.warn('Could not update loan person names', e); 
+            }
         },
 
         /**
@@ -154,6 +177,7 @@
                 loanDate: loanData.loanDate || new Date().toISOString().split('T')[0],
                 hasDocument: loanData.hasDocument || "No",
                 documentDetails: loanData.documentDetails || "",
+                remarks: loanData.remarks || "",
                 // canonical `closed` flag (do not persist legacy `paid` fields)
                 closed: loanData.closed === true || false,
                 closedOn: loanData.closedOn || null,
@@ -202,6 +226,7 @@
                 loanDate: normUpdates.loanDate || loans[loanIndex].loanDate,
                 hasDocument: normUpdates.hasDocument || loans[loanIndex].hasDocument,
                 documentDetails: normUpdates.documentDetails || loans[loanIndex].documentDetails,
+                remarks: normUpdates.remarks !== undefined ? normUpdates.remarks : (loans[loanIndex].remarks || ""),
                 // canonical closed/closedOn only
                 closed: normUpdates.closed !== undefined ? !!normUpdates.closed : (loans[loanIndex].closed || false),
                 closedOn: normUpdates.closedOn !== undefined ? normUpdates.closedOn : (loans[loanIndex].closedOn || null),

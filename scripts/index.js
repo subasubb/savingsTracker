@@ -64,7 +64,14 @@ if (!notifyContainer) {
 }
 
 function showMaturityFlash() {
+  // Check if alerts are globally enabled and savings alerts are specifically enabled
   if (!AlertConfig.enabled) { notifyContainer.innerHTML=''; return; }
+  try {
+    const settingsRaw = localStorage.getItem('settings');
+    const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
+    if (settings.savings_alerts_enabled === false) { notifyContainer.innerHTML=''; return; }
+  } catch (e) { console.warn('Could not read settings', e); }
+
   const { getSavings } = window.SavingsStore;
   const savings = getSavings ? getSavings() : [];
   const now = new Date();

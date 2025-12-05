@@ -1,6 +1,9 @@
 ;(function(){
     const tbody = document.querySelector('#loan-summary-table tbody');
-    if (!tbody) return;
+    const thead = document.querySelector('#loan-summary-table thead');
+    if (!tbody || !thead) return;
+
+    let sortState = { col: 1, dir: 1 }; // Default sort by Name (column 1)
 
     function formatCurr(v){ return (Number(v)||0).toLocaleString('en-IN',{maximumFractionDigits:2}); }
 
@@ -38,7 +41,7 @@
         const totalInterestAll = Object.keys(byPerson).reduce((s, k) => s + (Number(byPerson[k].totalInterest) || 0), 0);
 
         // render per-person rows
-        const rows = Object.keys(byPerson).sort().map((p, i) => {
+        let rows = Object.keys(byPerson).map((p, i) => {
             const info = byPerson[p];
             // subtract closed amounts/interest for this person
             const closedEntries = LoansStore.getClosedLoansByPerson(p) || [];
@@ -46,17 +49,58 @@
             const closedInterestSum = closedEntries.reduce((s, c) => s + (Number(c.interestAmount) || 0), 0);
             const activeAdjusted = Math.max(0, Number(info.totalActive));
             const interestAdjusted = Number(info.totalInterest || 0);
-            return `
+            return {
+                name: p,
+                totalActive: activeAdjusted,
+                totalInterest: interestAdjusted,
+                html: `
                 <tr>
                     <td>${i+1}</td>
                     <td>${p}</td>
                     <td style="text-align:center;">${formatCurr(activeAdjusted)}</td>
                     <td style="text-align:center;">${formatCurr(interestAdjusted)}</td>
                     <td style="text-align:center;"><a class="link-button" href="loans-person.html?person=${encodeURIComponent(p)}">View</a></td>
-                </tr>`;
+                </tr>`
+            };
+        });
+
+        // Apply sorting
+        rows.sort((a, b) => {
+            let aVal, bVal;
+            if (sortState.col === 1) { // Name
+                aVal = a.name;
+                bVal = b.name;
+                return sortState.dir * aVal.localeCompare(bVal);
+            } else if (sortState.col === 2) { // Total Loan (Active)
+                aVal = a.totalActive;
+                bVal = b.totalActive;
+                return sortState.dir * (aVal - bVal);
+            } else if (sortState.col === 3) { // Total Interest
+                aVal = a.totalInterest;
+                bVal = b.totalInterest;
+                return sortState.dir * (aVal - bVal);
+            }
+            return 0;
+        });
+
+        // Rebuild table with sorted rows, updating S.No
+        tbody.innerHTML = rows.map((row, idx) => {
+            const tr = row.html;
+            return tr.replace('<td>placeholder</td>', `<td>${idx + 1}</td>`).replace(/(<tr>.*?<td>)\d+(<\/td>)/, `$1${idx + 1}$2`);
         }).join('');
 
-        tbody.innerHTML = rows;
+        // Re-generate with correct indices
+        tbody.innerHTML = rows.map((row, idx) => {
+            const link = `href="loans-person.html?person=${encodeURIComponent(row.name)}"`;
+            return `
+                <tr>
+                    <td>${idx+1}</td>
+                    <td>${row.name}</td>
+                    <td style="text-align:center;">${formatCurr(row.totalActive)}</td>
+                    <td style="text-align:center;">${formatCurr(row.totalInterest)}</td>
+                    <td style="text-align:center;"><a class="link-button" ${link}>View</a></td>
+                </tr>`;
+        }).join('');
 
         // Render totals-summary similar to PO totals-summary box if present
         const totalsBox = document.getElementById('totals-summary');
@@ -66,8 +110,42 @@
                 <span><b>Total Interest</b> ${formatCurr(totalInterestAll)}</span>
             `;
         }
+
+        // Update header styling
+        updateHeaderStyling();
+    }
+
+    function updateHeaderStyling() {
+        const headers = thead.querySelectorAll('th');
+        headers.forEach((th, idx) => {
+            th.classList.remove('sort-asc', 'sort-desc');
+            if (idx === sortState.col) {
+                th.classList.add(sortState.dir === 1 ? 'sort-asc' : 'sort-desc');
+            }
+        });
+    }
+
+    function setupSortHandlers() {
+        const headers = thead.querySelectorAll('th');
+        headers.forEach((th, idx) => {
+            // Make columns 1, 2, 3 sortable (Name, Total Loan, Total Interest)
+            if (idx >= 1 && idx <= 3) {
+                th.style.cursor = 'pointer';
+                th.classList.add('sortable');
+                th.addEventListener('click', () => {
+                    if (sortState.col === idx) {
+                        sortState.dir *= -1;
+                    } else {
+                        sortState.col = idx;
+                        sortState.dir = 1;
+                    }
+                    render();
+                });
+            }
+        });
     }
 
     render();
+    setupSortHandlers();
     LoansStore.listenToStorageChanges(render);
 })();

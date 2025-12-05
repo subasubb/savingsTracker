@@ -8,7 +8,8 @@
     // DOM elements
     const loanForm = document.getElementById("loan-form");
     const loanIdInput = document.getElementById("loan-id");
-    const loanPersonInput = document.getElementById("loan-person");
+    const loanPersonSelect = document.getElementById("loan-person");
+    const loanPersonNewInput = document.getElementById("loan-person-new");
     const loanAmountInput = document.getElementById("loan-amount");
     const loanInterestPercentInput = document.getElementById("loan-interest-percent");
     const loanInterestInput = document.getElementById("loan-interest");
@@ -16,6 +17,7 @@
     const loanHasDocumentSelect = document.getElementById("loan-has-document");
     const loanDocumentDetailsLabel = document.getElementById("document-details-label");
     const loanDocumentDetailsInput = document.getElementById("loan-document-details");
+    const loanRemarksInput = document.getElementById("loan-remarks");
     const resetBtn = document.getElementById("reset-btn");
     const deleteBtn = document.getElementById("delete-btn");
     const loanTable = document.getElementById("loan-table").getElementsByTagName("tbody")[0];
@@ -29,6 +31,7 @@
      */
     function init() {
         setDefaultLoanDate();
+        updatePersonSelectOptions();
         updatePersonFilterOptions();
         renderTable();
         attachEventListeners();
@@ -44,6 +47,41 @@
     }
 
     // Name is now a free text input; custom-person insert logic removed.
+
+    /**
+     * Update person select options from loan storage
+     */
+    function updatePersonSelectOptions() {
+        const persons = LoansStore.getAllLoanPersonNames();
+        const currentValue = loanPersonSelect.value;
+
+        // Clear select except placeholder
+        const options = loanPersonSelect.querySelectorAll("option");
+        options.forEach(opt => {
+            if (opt.value !== "") {
+                opt.remove();
+            }
+        });
+
+         // Add the "Add new" option at the end
+        const addNewOption = document.createElement("option");
+        addNewOption.value = '__add_new__';
+        addNewOption.textContent = '+ Add New Name';
+        loanPersonSelect.appendChild(addNewOption);
+
+        // Add person options
+        persons.forEach(person => {
+            const option = document.createElement("option");
+            option.value = person;
+            option.textContent = person;
+            loanPersonSelect.appendChild(option);
+        });
+
+        // Restore previous value if it still exists
+        if (currentValue && (currentValue === '__add_new__' || persons.includes(currentValue))) {
+            loanPersonSelect.value = currentValue;
+        }
+    }
 
     /**
      * Update person filter options
@@ -76,7 +114,7 @@
      * Calculate interest automatically
      */
     function calculateInterest() {
-        const amount = parseFloat(loanAmountInput.value) || 0;
+        const amount = parseFloat(loanAmountInput.value.replace(/,/g, '')) || 0;
         const interestPercent = parseFloat(loanInterestPercentInput.value) || 0;
 
         // Simple interest calculation: amount × percent / 100
@@ -88,14 +126,21 @@
      * Build form data object
      */
     function buildFormData() {
+        // If adding a new person, use the input value; otherwise use select value
+        let personValue = loanPersonSelect.value;
+        if (personValue === '__add_new__') {
+            personValue = (loanPersonNewInput.value || "").trim();
+        }
+        
         return {
-            person: (loanPersonInput.value || "").trim(),
+            person: personValue,
             amount: loanAmountInput.value,
             interestPercent: loanInterestPercentInput.value,
             interest: loanInterestInput.value,
             loanDate: loanDateInput.value,
             hasDocument: loanHasDocumentSelect.value,
-            documentDetails: loanDocumentDetailsInput.value
+            documentDetails: loanDocumentDetailsInput.value,
+            remarks: loanRemarksInput.value
         };
     }
 
@@ -104,7 +149,7 @@
      */
     function validateFormData(data) {
         if (!data.person || data.person.trim() === "") {
-            return "Please enter or select a name.";
+            return "Please select or enter a name.";
         }
         if (!data.amount || parseFloat(data.amount) <= 0) {
             return "Loan amount must be greater than 0.";
@@ -150,13 +195,14 @@
         }
 
         loanIdInput.value = id;
-        loanPersonInput.value = loan.person;
+        loanPersonSelect.value = loan.person;
         loanAmountInput.value = loan.amount;
         loanInterestPercentInput.value = loan.interestPercent;
         loanInterestInput.value = loan.interest;
         loanDateInput.value = loan.loanDate;
         loanHasDocumentSelect.value = loan.hasDocument;
         loanDocumentDetailsInput.value = loan.documentDetails;
+        loanRemarksInput.value = loan.remarks || "";
 
         // Update document details visibility
         toggleDocumentDetails();
@@ -166,7 +212,7 @@
 
         // Scroll to form
         loanForm.scrollIntoView({ behavior: "smooth" });
-        loanPersonInput.focus();
+        loanPersonSelect.focus();
     }
 
     /**
@@ -174,13 +220,17 @@
      */
     function clearForm() {
         loanIdInput.value = "";
-        loanPersonInput.value = "";
+        loanPersonSelect.value = "";
+        loanPersonNewInput.value = "";
+        loanPersonNewInput.style.display = "none";
+        loanPersonNewInput.required = false;
         loanAmountInput.value = "";
         loanInterestPercentInput.value = "";
         loanInterestInput.value = "";
         setDefaultLoanDate();
         loanHasDocumentSelect.value = "No";
         loanDocumentDetailsInput.value = "";
+        loanRemarksInput.value = "";
         loanDocumentDetailsLabel.style.display = "none";
         deleteBtn.hidden = true;
         clearFeedback();
@@ -217,7 +267,10 @@
      */
     function formatDate(dateString) {
         const date = new Date(dateString + 'T00:00:00');
-        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' });
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
     }
 
     /**
@@ -262,8 +315,19 @@
             const row = document.createElement("tr");
             row.dataset.id = loan.id;
 
-                // Simplify actions: allow only delete inline action for all records (closed or active)
-                const actions = `<button type="button" class="link-button delete-inline" data-id="${loan.id}">Delete</button>`;
+                // Check if loan is closed
+                const isClosed = loan.closed === true || loan.closed === 'true' || loan.closed === 1;
+                
+                // Build actions: Edit button (disabled if closed), and Delete button
+                let actions = '';
+                if (isClosed) {
+                    actions = `<button type="button" class="link-button edit" data-id="${loan.id}" disabled title="Closed loans cannot be edited. Use Reopen if needed.">Edit</button>
+                                <button type="button" class="link-button reopen" data-id="${loan.id}">Reopen</button>
+                                <button type="button" class="link-button delete-inline" data-id="${loan.id}">Delete</button>`;
+                } else {
+                    actions = `<button type="button" class="link-button edit" data-id="${loan.id}">Edit</button>
+                                <button type="button" class="link-button delete-inline" data-id="${loan.id}">Delete</button>`;
+                }
 
                 row.innerHTML = `
                     <td>${index + 1}</td>
@@ -273,12 +337,14 @@
                     <td>₹ ${formatCurrency(loan.interest)}</td>
                     <td>${formatDate(loan.loanDate)}</td>
                     <td><span class="status-${loan.hasDocument === 'Yes' ? 'active' : 'inactive'}">${loan.hasDocument}</span></td>
+                    <td>${loan.remarks || '-'}</td>
                     <td>${actions}</td>
                 `;
 
             loanTable.appendChild(row);
         });
 
+        updatePersonSelectOptions();
         updatePersonFilterOptions();
     }
 
@@ -296,6 +362,11 @@
             if (error) {
                 showFeedback(error, true);
                 return;
+            }
+
+            // If adding a new person, ensure it's saved to storage
+            if (data.person && loanPersonSelect.value === '__add_new__') {
+                LoansStore.addCustomPerson(data.person);
             }
 
             const loanId = loanIdInput.value;
@@ -335,9 +406,28 @@
 
         // No person select behavior; name is free text input.
 
+        // Person select change event
+        loanPersonSelect.addEventListener("change", function(e) {
+            const newInput = loanPersonNewInput;
+            if (e.target.value === '__add_new__') {
+                newInput.style.display = 'block';
+                newInput.required = true;
+                newInput.focus();
+            } else {
+                newInput.style.display = 'none';
+                newInput.required = false;
+                newInput.value = '';
+            }
+        });
+
         // Interest percentage change
         loanInterestPercentInput.addEventListener("blur", calculateInterest);
         loanAmountInput.addEventListener("blur", calculateInterest);
+
+        // Amount field: remove commas on blur to keep input clean
+        loanAmountInput.addEventListener("blur", function(e) {
+            e.target.value = e.target.value.replace(/,/g, '');
+        });
 
         // Document availability change
         loanHasDocumentSelect.addEventListener("change", toggleDocumentDetails);

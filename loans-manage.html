@@ -50,7 +50,10 @@
                 <div class="form-grid">
                     <label>
                         <span>Name</span>
-                        <input type="text" id="loan-person" name="person" placeholder="Enter name" required style="width:100%;">
+                        <select id="loan-person" name="person" required style="width:100%;">
+                            <option value="">Select or add name</option>
+                        </select>
+                        <input type="text" id="loan-person-new" placeholder="Enter new name" style="display:none;margin-top:0.4rem;" />
                     </label>
                     <label>
                         <span>Loan Amount</span>
@@ -78,6 +81,10 @@
                     <label id="document-details-label" style="display:none;">
                         <span>Document Details</span>
                         <textarea id="loan-document-details" name="documentDetails" placeholder="Enter document details, reference number, location, etc." style="min-height:80px;"></textarea>
+                    </label>
+                    <label>
+                        <span>Remarks</span>
+                        <textarea id="loan-remarks" name="remarks" placeholder="Add any additional remarks or notes about this loan" style="min-height:80px;"></textarea>
                     </label>
                 </div>
                 <div class="form-actions">
@@ -117,12 +124,13 @@
                             <th scope="col">Interest Amount</th>
                             <th scope="col">Loan Date</th>
                             <th scope="col">Document</th>
+                            <th scope="col">Remarks</th>
                             <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr class="empty-row">
-                            <td colspan="8">No loans match your filters. Try adding or adjusting your search.</td>
+                            <td colspan="9">No loans match your filters. Try adding or adjusting your search.</td>
                         </tr>
                     </tbody>
                 </table>
