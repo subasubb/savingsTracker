@@ -32,7 +32,12 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const data = JSON.parse(e.target.result);
+                    let raw = e.target.result;
+                    if (typeof raw === 'string' && raw.startsWith('ENCODED:')) {
+                        function b64DecodeUnicode(str) { return decodeURIComponent(escape(atob(str))); }
+                        raw = b64DecodeUnicode(raw.slice('ENCODED:'.length));
+                    }
+                    const data = JSON.parse(raw);
 
                     // If the backup contains the loans key, treat it as loans backup
                     if (data && (data.loan_table_data || data.private_loans_data) && Array.isArray(data.loan_table_data || data.private_loans_data)) {
@@ -92,7 +97,10 @@
             }
 
             const timestamp = new Date().toISOString().split('T')[0];
-            download('loans-backup-' + timestamp + '.json', JSON.stringify(toExport, null, 2));
+            // Encode backup for transport
+            function b64EncodeUnicode(str) { return btoa(unescape(encodeURIComponent(str))); }
+            const encoded = 'ENCODED:' + b64EncodeUnicode(JSON.stringify(toExport, null, 2));
+            download('loans-backup-' + timestamp + '.json', encoded);
             showFeedback('Backup file downloaded.');
         });
     });

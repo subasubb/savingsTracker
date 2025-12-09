@@ -208,7 +208,10 @@ exportBtn && exportBtn.addEventListener('click', () => {
             toExport[key] = localStorage.getItem(key);
         }
     }
-    const blob = new Blob([JSON.stringify(toExport, null, 2)], {type: 'application/json'});
+    // Encode JSON for safer export
+    function b64EncodeUnicode(str) { return btoa(unescape(encodeURIComponent(str))); }
+    const encoded = 'ENCODED:' + b64EncodeUnicode(JSON.stringify(toExport, null, 2));
+    const blob = new Blob([encoded], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -227,7 +230,12 @@ importInput && importInput.addEventListener('change', function(e) {
     const reader = new FileReader();
     reader.onload = function(evt) {
       try {
-        const data = JSON.parse(evt.target.result);
+        let raw = evt.target.result;
+        if (typeof raw === 'string' && raw.startsWith('ENCODED:')) {
+            function b64DecodeUnicode(str) { return decodeURIComponent(escape(atob(str))); }
+            raw = b64DecodeUnicode(raw.slice('ENCODED:'.length));
+        }
+        const data = JSON.parse(raw);
         // Confirm import since this overwrites existing data
         if (confirm('Importing will replace your current savings data. Continue?')) {
             // If there is a savings property, set via SavingsStore (preferred)

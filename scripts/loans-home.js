@@ -11,6 +11,11 @@
         return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
     }
 
+    function formatCurrencyINRNoDecimals(value) {
+        const num = Math.round(Number(value) || 0);
+        return num.toLocaleString('en-IN');
+    }
+
     function formatDateLocal(dateString) {
         if (!dateString) return '';
         try {
@@ -230,6 +235,8 @@
             return;
         }
 
+        let totalPaidSum = 0;
+        let totalUnpaidSum = 0;
         tableBody.innerHTML = persons.map((person, idx) => {
             const g = groups[person];
             const now = new Date();
@@ -237,7 +244,9 @@
             const monthKey = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
             const history = LoansStore.getInterestHistory() || [];
             const allPaid = g.loans.every(l => history.some(h => h.loanId === l.id && h.month === monthKey && h.action === 'payment'));
-            const interest = formatCurrencyINR(g.interestSum);
+            const interest = formatCurrencyINRNoDecimals(g.interestSum);
+            if (allPaid) totalPaidSum += Number((g.interestSum || 0));
+            else totalUnpaidSum += Number((g.interestSum || 0));
             const status = allPaid ? `<span class="status-active">Paid</span>` : `<span class="status-inactive">Unpaid</span>`;
             let paidOn = '';
             if (allPaid) {
@@ -277,6 +286,27 @@
                 }
             });
         });
+
+        // Render or update table footer showing total paid/unpaid and total interest for the month (rounded values)
+        const tableEl = document.getElementById('current-month-interest-table');
+        if (tableEl) {
+            // remove existing tfoot if present
+            const existingFoot = tableEl.querySelector('tfoot');
+            if (existingFoot) existingFoot.remove();
+            const tfoot = document.createElement('tfoot');
+            const tr = document.createElement('tr');
+            // Use rounded integer values (no decimals)
+            const paidRounded = Math.round(totalPaidSum || 0);
+            const unpaidRounded = Math.round(totalUnpaidSum || 0);
+            const totalRounded = Math.round((totalPaidSum || 0) + (totalUnpaidSum || 0));
+            tr.innerHTML = `
+                <td colspan="2" style="text-align:right;font-weight:700">Totals (Rounded)</td>
+                <td style="text-align:center;font-weight:700">Paid: ${paidRounded.toLocaleString('en-IN')}<br>Unpaid: ${unpaidRounded.toLocaleString('en-IN')}<br>Total: ${totalRounded.toLocaleString('en-IN')}</td>
+                <td colspan="3"></td>
+            `;
+            tfoot.appendChild(tr);
+            tableEl.appendChild(tfoot);
+        }
     }
 
     modalCancel.addEventListener('click', function() {
@@ -317,10 +347,33 @@
             }
             // round to 2 decimals
             share = Math.round((share + Number.EPSILON) * 100) / 100;
-            LoansStore.recordMonthlyInterestPayment(it.loan.id, monthKey, share, paidOn);
+            // If editing existing payment, update existing history entries; otherwise append
+            if (isEditMode) {
+                const hist = LoansStore.getInterestHistory() || [];
+                const existing = hist.find(h => h.loanId === it.loan.id && h.month === monthKey && h.action === 'payment');
+                if (existing) {
+                    existing.interestAmount = Number(share) || 0;
+                    existing.paidOn = paidOn;
+                } else {
+                    LoansStore.addInterestHistoryEntry({ loanId: it.loan.id, interestAmount: share, paidOn: paidOn, month: monthKey, action: 'payment' });
+                }
+                // write back updated history
+                try { localStorage.setItem('interest_history', JSON.stringify(hist)); } catch (e) { console.warn('Could not update interest_history', e); }
+            } else {
+                LoansStore.recordMonthlyInterestPayment(it.loan.id, monthKey, share, paidOn);
+            }
         });
 
         // re-render
+        // If we updated history directly (edit mode), recompute caches and notify listeners
+        if (isEditMode) {
+            try {
+                if (typeof LoansStore.computeAndStoreCurrentMonthInterest === 'function') {
+                    LoansStore.computeAndStoreCurrentMonthInterest();
+                }
+                try { window.dispatchEvent(new CustomEvent('loans:history-updated', { detail: { person: activePersonForModal, month: monthKey } })); } catch (e) { /* ignore */ }
+            } catch (e) { /* ignore */ }
+        }
         renderTable();
         closeModal();
     });

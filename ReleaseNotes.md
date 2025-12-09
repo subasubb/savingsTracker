@@ -1,5 +1,10 @@
 # Release Notes
 
+## *v2.3.4*
+- Fixed roundOff issue for amount
+- Export data will be encrypted
+- Improved mobile view
+
 ## *v2.3.3*
 - Fixed bug for not displaying document details in loan summary
 - Separate alerts can be used for loan and savings

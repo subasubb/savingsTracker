@@ -518,6 +518,43 @@ th.sort-desc::after {
   background: transparent;
 }
 
+/* --- Mobile responsive tweaks --- */
+@media (max-width: 768px) {
+  :root { font-size: 14px; }
+  .site-header { padding: 0.75rem 1rem; }
+  .site-header h1 { font-size: 1.15rem; }
+  .site-nav { display: none; }
+  .app-sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 56px; padding-top: 3.5rem; overflow-y: auto; z-index: 30; }
+  .app-sidebar .sidebar-link { padding: 0.6rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+  .app-sidebar .sidebar-label { display: none; }
+  .content { padding: 1rem; }
+  .table-section, .form-section, .graph-section, .export-section { padding: 0.9rem; border-radius: 1rem; }
+  th, td { padding: 0.65rem 0.5rem; font-size: 0.9rem; }
+  .primary-btn, .secondary-btn, .danger-btn { padding: 0.5rem 0.8rem; font-size: 0.95rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .hero { padding: 1rem; }
+  .chart-card { padding: 0.85rem; }
+  .responsive-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 640px; }
+  .modal-panel { width: 100%; max-width: 100%; border-radius: 0; height: 100vh; box-sizing: border-box; }
+  .modal { align-items: flex-end; }
+}
+
+@media (max-width: 420px) {
+  :root { font-size: 13px; }
+  .site-header h1 { font-size: 1rem; }
+  .app-sidebar { width: 48px; }
+  th, td { padding: 0.55rem 0.4rem; font-size: 0.85rem; }
+  .primary-btn, .secondary-btn { font-size: 0.9rem; padding: 0.45rem 0.6rem; }
+}
+
+/* Make controls comfortably tappable */
+button, .primary-btn, .secondary-btn { min-height: 44px; }
+
+/* Ensure large tables scroll horizontally and header stays visible */
+.responsive-table { -webkit-overflow-scrolling: touch; }
+
+
 .summary-table th {
   text-align: center;
   background: none;
