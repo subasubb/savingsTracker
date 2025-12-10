@@ -106,6 +106,8 @@
                     <input type="file" id="import-json" accept="application/json" style="display:none">
                 </label>
                 <span id="import-filename"></span>
+                <button type="button" id="supabase-sync-now" class="secondary-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Sync now</button>
+                <span id="supabase-sync-result" style="margin-left:0.6em;font-size:0.98em;color:#2563eb"></span>
             </div>
         </section>
     </main>
@@ -123,8 +125,38 @@
     <div id="import-feedback" style="display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2002;padding:1em 1.5em;background:#16a34a;color:#fff;border-radius:6px;font-size:1.1em;box-shadow:0 2px 8px rgba(0,0,0,0.12)"></div>
     <script src="scripts/sidebar-toggle.js"></script>
     <script src="scripts/utils.js"></script>
+    <script src="scripts/supabase-config.js"></script>
+    <script src="scripts/supabaseClient.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/loansStore.js"></script>
     <script src="scripts/sync-portal.js"></script>
+
+    <script>
+    (function(){
+        const btn = document.getElementById('supabase-sync-now');
+        const res = document.getElementById('supabase-sync-result');
+        if (!btn) return;
+        btn.addEventListener('click', async function(){
+            res.textContent = 'Syncing...';
+            if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+                res.textContent = 'Supabase URL/ANON key missing in scripts/supabase-config.js';
+                return;
+            }
+            try {
+                await window.SupabaseClient.debugPush({ 'po_investment': 'po-investment', 'loan_table_data': 'loan_table_data', 'interest_history': 'interest_history', 'closed_loans': 'closed_loans' });
+                try {
+                    await window.SupabaseClient.syncTableToLocal('po_investment', 'po-investment');
+                    await window.SupabaseClient.syncTableToLocal('loan_table_data', 'loan_table_data');
+                    await window.SupabaseClient.syncTableToLocal('interest_history', 'interest_history');
+                    await window.SupabaseClient.syncTableToLocal('closed_loans', 'closed_loans');
+                } catch (e) { console.warn('pull after push failed', e); }
+                res.textContent = 'Sync completed. Check console for details.';
+            } catch (e) {
+                console.warn(e);
+                res.textContent = 'Sync failed (see console)';
+            }
+        });
+    })();
+    </script>
 </body>
 </html>

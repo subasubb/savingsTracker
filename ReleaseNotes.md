@@ -1,9 +1,13 @@
 # Release Notes
 
+## *v2.4.0*
+- Introduced supabase DB for storing data
+- Added Sync button to sync data from local to DB
+
 ## *v2.3.4*
 - Fixed roundOff issue for amount
 - Export data will be encrypted
-- Improved mobile view
+- Improved mobile
 
 ## *v2.3.3*
 - Fixed bug for not displaying document details in loan summary

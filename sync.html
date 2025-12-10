@@ -45,6 +45,8 @@
             <div class="btn-row" style="margin-bottom:2.4em">
                 <button type="button" id="export-json" class="secondary-btn"><i class="fa-solid fa-download"></i> Export Data</button>
                 <label for="import-json" class="secondary-btn"><i class="fa-solid fa-upload"></i> Import Data<input type="file" id="import-json" accept="application/json" style="display:none"></label>
+                <button type="button" id="supabase-sync-now" class="secondary-btn"><i class="fa-solid fa-arrow-up-right-from-square"></i> Sync now</button>
+                <span id="supabase-sync-result" style="margin-left:1em;font-size:0.98em;color:#2563eb"></span>
                 <span id="import-feedback" style="margin-left:2em;font-size:0.98em;color:#16a34a"></span>
             </div>
         </section>
@@ -52,6 +54,8 @@
 
     <script src="scripts/sidebar-toggle.js"></script>
     <script src="scripts/utils.js"></script>
+    <script src="scripts/supabase-config.js"></script>
+    <script src="scripts/supabaseClient.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/sync.js"></script>
 
@@ -67,6 +71,34 @@
             });
             h1.setAttribute('tabindex', '0');
         }
+    })();
+    (function(){
+        const btn = document.getElementById('supabase-sync-now');
+        const res = document.getElementById('supabase-sync-result');
+        if (!btn) return;
+        btn.addEventListener('click', async function(){
+            res.textContent = 'Syncing...';
+            if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+                res.textContent = 'Supabase URL/ANON key missing in scripts/supabase-config.js';
+                return;
+            }
+            try {
+                // push local -> remote for key tables
+                const pushResult = await window.SupabaseClient.debugPush({ 'po_investment': 'po-investment', 'loan_table_data': 'loan_table_data', 'interest_history': 'interest_history', 'closed_loans': 'closed_loans' });
+                console.debug('Supabase push result', pushResult);
+                // pull remote -> local to reconcile
+                try {
+                    await window.SupabaseClient.syncTableToLocal('po_investment', 'po-investment');
+                    await window.SupabaseClient.syncTableToLocal('loan_table_data', 'loan_table_data');
+                    await window.SupabaseClient.syncTableToLocal('interest_history', 'interest_history');
+                    await window.SupabaseClient.syncTableToLocal('closed_loans', 'closed_loans');
+                } catch (e) { console.warn('pull after push failed', e); }
+                res.textContent = 'Sync completed. Check console for details.';
+            } catch (e) {
+                console.warn(e);
+                res.textContent = 'Sync failed (see console)';
+            }
+        });
     })();
     </script>
 </body>

@@ -359,6 +359,11 @@
                 }
                 // write back updated history
                 try { localStorage.setItem('interest_history', JSON.stringify(hist)); } catch (e) { console.warn('Could not update interest_history', e); }
+                try {
+                    if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.SupabaseClient && typeof window.SupabaseClient.pushLocalToRemote === 'function') {
+                        window.SupabaseClient.pushLocalToRemote('interest_history', 'interest_history').catch(e => console.warn('Supabase push interest_history failed', e));
+                    }
+                } catch (e) { /* ignore */ }
             } else {
                 LoansStore.recordMonthlyInterestPayment(it.loan.id, monthKey, share, paidOn);
             }

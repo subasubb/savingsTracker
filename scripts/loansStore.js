@@ -29,8 +29,19 @@
             if (!data) return [];
             
             const loans = JSON.parse(data);
-            // Ensure loans array is valid
-            return Array.isArray(loans) ? loans : [];
+            if (!Array.isArray(loans)) return [];
+            // Backfill new fields for older records to maintain schema compatibility
+            let changed = false;
+            const normalized = loans.map(l => {
+                let nl = l;
+                if (nl.remarks === undefined) { nl = { ...nl, remarks: '' }; changed = true; }
+                if (nl.monthlyInterestPayments === undefined) { nl = { ...nl, monthlyInterestPayments: nl.monthlyInterestPayments || [] }; changed = true; }
+                return nl;
+            });
+            if (changed) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized)); } catch (e) { /* ignore */ }
+            }
+            return normalized;
         } catch (error) {
             console.error("Error reading loans from storage:", error);
             return [];
@@ -46,6 +57,18 @@
         } catch (error) {
             console.error("Error writing loans to storage:", error);
         }
+    }
+
+    // If STORAGE_BACKEND is supabase, push local loans table to remote
+    function maybePushLoansToRemote() {
+        try {
+            if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.SupabaseClient && typeof window.SupabaseClient.pushLocalToRemote === 'function') {
+                // push loans table and related tables
+                window.SupabaseClient.pushLocalToRemote('loan_table_data', STORAGE_KEY).catch(e => console.warn('Supabase push loans failed', e));
+                window.SupabaseClient.pushLocalToRemote('interest_history', 'interest_history').catch(e => console.warn('Supabase push interest_history failed', e));
+                window.SupabaseClient.pushLocalToRemote('closed_loans', 'closed_loans').catch(e => console.warn('Supabase push closed_loans failed', e));
+            }
+        } catch (e) { /* ignore */ }
     }
 
     /**
@@ -187,6 +210,7 @@
 
             loans.push(newLoan);
             writeStore(loans);
+            try { maybePushLoansToRemote(); } catch (e) {}
             
             // Add custom person if needed
             if (loanData.person) {
@@ -236,6 +260,7 @@
 
             loans[loanIndex] = updatedLoan;
             writeStore(loans);
+            try { maybePushLoansToRemote(); } catch (e) {}
 
             // Add custom person if needed
             if (updates.person) {
@@ -253,12 +278,14 @@
             const loanToDelete = loans.find(loan => loan.id === id);
             const filtered = loans.filter(loan => loan.id !== id);
             writeStore(filtered);
+            try { maybePushLoansToRemote(); } catch (e) {}
 
             // Remove any interest history entries tied to this loan
             try {
                 const hist = this.getInterestHistory() || [];
                 const remaining = hist.filter(h => h.loanId !== id);
                 localStorage.setItem('interest_history', JSON.stringify(remaining));
+                try { maybePushLoansToRemote(); } catch (err) { /* ignore */ }
             } catch (e) { console.warn('Could not remove interest_history entries for deleted loan', e); }
 
             // Remove any closed_loans entries tied to this loan
@@ -266,6 +293,7 @@
                 const closed = this.getClosedLoans() || [];
                 const remainingClosed = closed.filter(c => c.loanId !== id);
                 localStorage.setItem('closed_loans', JSON.stringify(remainingClosed));
+                try { maybePushLoansToRemote(); } catch (err) { /* ignore */ }
             } catch (e) { console.warn('Could not remove closed_loans entries for deleted loan', e); }
 
             // If this was the last loan for that person, remove their custom name entry
@@ -287,6 +315,7 @@
          */
         clearLoans: function() {
             writeStore([]);
+            try { maybePushLoansToRemote(); } catch (e) {}
         },
 
         /**
@@ -306,6 +335,7 @@
             });
 
             writeStore(loans);
+            try { maybePushLoansToRemote(); } catch (e) {}
         },
 
         /**
@@ -377,8 +407,9 @@
         addInterestHistoryEntry: function(entry) {
             try {
                 const hist = this.getInterestHistory() || [];
-                // normalize entry shape
+                // normalize entry shape; ensure id exists (Postgres PK)
                 const e = {
+                    id: entry.id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2, 11)),
                     loanId: entry.loanId || entry.id || null,
                     name: entry.name || entry.person || '',
                     interestAmount: Number(entry.interestAmount || entry.amount || 0),
@@ -390,6 +421,7 @@
                 };
                 hist.push(e);
                 localStorage.setItem('interest_history', JSON.stringify(hist));
+                try { maybePushLoansToRemote(); } catch (err) { /* ignore */ }
             } catch (e) { console.warn('Could not append interest_history', e); }
         },
 
@@ -411,6 +443,7 @@
             try {
                 const list = this.getClosedLoans() || [];
                 const e = {
+                    id: entry.id || (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2, 11)),
                     loanId: entry.loanId || null,
                     person: entry.person || '',
                     closedAmount: Number(entry.closedAmount || 0),
@@ -421,6 +454,7 @@
                 };
                 list.push(e);
                 localStorage.setItem('closed_loans', JSON.stringify(list));
+                try { maybePushLoansToRemote(); } catch (err) { /* ignore */ }
                 return e;
             } catch (e) { console.warn('Could not append closed_loans', e); return null; }
         },
@@ -559,4 +593,32 @@
     global.LoansStore = LoansStore;
     // Immediately compute and store current month interest snapshot on load
     try { LoansStore.computeAndStoreCurrentMonthInterest(); } catch (e) { /* ignore */ }
+    // If Supabase is configured, push backfilled loans and start syncing
+    (function(){
+        const mapping = {
+            'loan_table_data': 'loan_table_data',
+            'interest_history': 'interest_history',
+            'closed_loans': 'closed_loans'
+        };
+        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+            if (!window.SupabaseClient) {
+                const s = document.createElement('script');
+                s.src = 'scripts/supabaseClient.js';
+                s.onload = function() {
+                    try {
+                        // Push backfilled loans immediately on first load
+                        window.SupabaseClient.pushLocalToRemote('loan_table_data', 'loan_table_data').catch(e => console.warn('Initial push failed', e));
+                        window.SupabaseClient.startAutoSync(mapping);
+                    } catch (e) { console.warn('Supabase start failed', e); }
+                };
+                document.head.appendChild(s);
+            } else {
+                try {
+                    // Push backfilled loans immediately on first load
+                    window.SupabaseClient.pushLocalToRemote('loan_table_data', 'loan_table_data').catch(e => console.warn('Initial push failed', e));
+                    window.SupabaseClient.startAutoSync(mapping);
+                } catch (e) { console.warn('Supabase start failed', e); }
+            }
+        }
+    })();
 })(window);

@@ -79,6 +79,23 @@ function writeStore(savings) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(savings));
 }
 
+// after any local write, if backend set to supabase, attempt to push
+function writeStoreWithSync(savings) {
+    writeStore(savings);
+    try { maybePushSavingsToRemote(); } catch (e) { /* ignore */ }
+}
+
+// If STORAGE_BACKEND is supabase, push local savings to remote after writes
+function maybePushSavingsToRemote() {
+    try {
+        if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.SupabaseClient && typeof window.SupabaseClient.upsertMany === 'function') {
+            const rows = readStore();
+            // map ids and ensure minimal fields
+            window.SupabaseClient.upsertMany('po_investment', rows).catch(e => console.warn('Supabase upsert savings failed', e));
+        }
+    } catch (e) { /* ignore */ }
+}
+
 function getSavings() {
     return readStore();
 }
@@ -110,7 +127,7 @@ function addSaving(saving) {
         createdAt: new Date().toISOString(),
     };
     savings.push(entry);
-    writeStore(savings);
+    writeStoreWithSync(savings);
     return entry;
 }
 
@@ -125,28 +142,28 @@ function updateSaving(id, updates) {
         : (savings[index].person || "Person 1");
     const updated = { ...savings[index], ...updates, person: nextPerson };
     savings[index] = updated;
-    writeStore(savings);
+    writeStoreWithSync(savings);
     return updated;
 }
 
 function deleteSaving(id) {
     const savings = readStore();
     const next = savings.filter((saving) => saving.id !== id);
-    writeStore(next);
+    writeStoreWithSync(next);
     return next;
 }
 
 function clearSavings() {
-    writeStore([]);
+    writeStoreWithSync([]);
 }
 
 function upsertMany(entries) {
-    writeStore(entries);
+    writeStoreWithSync(entries);
 }
 
 function setAllSavings(entries) {
     // Alias to upsertMany - replace entire savings array
-    writeStore(Array.isArray(entries) ? entries : []);
+    writeStoreWithSync(Array.isArray(entries) ? entries : []);
 }
 
 function getStats() {
@@ -207,6 +224,8 @@ function getSavingsPersonNames() {
     }
 }
 
+    // (auto-sync start is handled at the bottom of this file when SUPABASE config exists)
+
 function addSavingsPersonName(name) {
     if (!name || !String(name).trim()) return;
     const persons = getSavingsPersonNames();
@@ -252,4 +271,29 @@ const SavingsStore = {
     removeSavingsPersonName,
 };
 global.SavingsStore = SavingsStore;
+// If Supabase is configured, push backfilled savings immediately and start syncing
+(function(){
+    const mapping = { 'po_investment': 'po-investment' };
+    if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
+        // load supabase client script if not already present
+        if (!window.SupabaseClient) {
+            const s = document.createElement('script');
+            s.src = 'scripts/supabaseClient.js';
+            s.onload = function() {
+                try {
+                    // Push backfilled savings immediately on first load
+                    window.SupabaseClient.pushLocalToRemote('po_investment', 'po-investment').catch(e => console.warn('Initial push failed', e));
+                    window.SupabaseClient.startAutoSync(mapping);
+                } catch(e) { console.warn('Supabase start failed', e); }
+            };
+            document.head.appendChild(s);
+        } else {
+            try {
+                // Push backfilled savings immediately on first load
+                window.SupabaseClient.pushLocalToRemote('po_investment', 'po-investment').catch(e => console.warn('Initial push failed', e));
+                window.SupabaseClient.startAutoSync(mapping);
+            } catch(e) { console.warn('Supabase start failed', e); }
+        }
+    }
+})();
 })(window);
