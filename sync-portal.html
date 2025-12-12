@@ -7,57 +7,185 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
-    .sync-portal-main {
-        max-width: 480px;
+    .sync-portal-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2em;
+        max-width: 1200px;
         margin: 2.5em auto 0 auto;
+        padding: 0 1.5em;
+    }
+
+    .sync-portal-section {
         background: #fff;
         border-radius: 10px;
         box-shadow: 0 2px 16px rgba(0,0,0,0.08);
-        padding: 2.2em 2.2em 2em 2.2em;
+        padding: 2em;
     }
-    .sync-portal-main h2 {
+
+    .sync-portal-section h2 {
+        margin-top: 0;
         margin-bottom: 1.2em;
+        font-size: 1.3em;
+        color: #1e293b;
     }
+
+    .sync-portal-section p.section-lead {
+        color: #64748b;
+        line-height: 1.6;
+        font-size: 0.95em;
+    }
+
     #sync-type {
-        padding: 0.5em 2.2em 0.5em 2.2em;
+        padding: 0.6em 1em;
         border-radius: 6px;
         border: 1px solid #cbd5e1;
-        font-size: 1.08em;
+        font-size: 1em;
         background: #f1f5f9;
-        margin-left: 0.7em;
-        min-width: 180px;
+        margin-left: 0.5em;
+        min-width: 150px;
         outline: none;
         transition: border 0.2s;
     }
+
     #sync-type:focus {
         border: 1.5px solid #2563eb;
     }
+
     .sync-portal-controls {
         display: flex;
-        flex-wrap: wrap;
-        gap: 1.2em;
-        align-items: center;
-        margin-bottom: 2.2em;
+        flex-direction: column;
+        gap: 1em;
+        margin-bottom: 1.5em;
     }
+
+    .sync-portal-controls > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8em;
+        align-items: center;
+    }
+
+    .sync-portal-controls label {
+        white-space: nowrap;
+    }
+
     .sync-portal-controls label[for="import-json"] {
         margin-bottom: 0;
     }
+
     #import-filename {
-        margin-left: 0.7em;
-        font-size: 1em;
+        margin-left: 0.5em;
+        font-size: 0.9em;
         color: #2563eb;
         font-weight: 500;
-        max-width: 180px;
+        max-width: 200px;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
         vertical-align: middle;
     }
-    @media (max-width: 600px) {
-        .sync-portal-main {
-            padding: 1.2em 0.5em 1.2em 0.5em;
+
+    .btn-row {
+        display: flex;
+        gap: 0.8em;
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+
+    .sync-btn-with-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sync-info-small {
+        display: none;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.85em;
+        color: #2563eb;
+        margin-top: 0.35rem;
+    }
+
+    .sync-info-small i {
+        font-size: 0.95em;
+        color: #2563eb;
+    }
+
+    #sync-feedback {
+        font-size: 0.9em;
+        color: #16a34a;
+        white-space: nowrap;
+    }
+
+    #sync-info-box {
+        background-color: #f0fdf4 !important;
+        border: 1px solid #bbf7d0;
+        border-radius: 8px;
+        padding: 1em;
+        margin-bottom: 1.5em;
+        font-size: 0.95em;
+        color: #166534;
+    }
+
+    #sync-info-box div {
+        margin-bottom: 0.5em;
+    }
+
+    #sync-info-box div:last-child {
+        margin-bottom: 0;
+    }
+
+    #sync-progress {
+        background-color: #dbeafe;
+        border: 1px solid #7dd3fc;
+        border-radius: 6px;
+        padding: 0.75em 1em;
+        margin-bottom: 1.5em;
+        font-size: 0.9em;
+        color: #0369a1;
+        display: none;
+    }
+
+    /* Responsive: Stack on smaller screens */
+    @media (max-width: 1024px) {
+        .sync-portal-container {
+            grid-template-columns: 1fr;
+            gap: 1.5em;
+            padding: 0 1em;
         }
+
+        .sync-portal-section {
+            padding: 1.5em;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .sync-portal-container {
+            padding: 0 0.5em;
+        }
+
+        .sync-portal-section {
+            padding: 1.2em;
+        }
+
+        .sync-portal-controls > div {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
         #sync-type {
+            width: 100%;
+            min-width: auto;
+        }
+
+        .btn-row {
+            width: 100%;
+        }
+
+        .btn-row button {
+            flex: 1;
             min-width: 120px;
         }
     }
@@ -90,24 +218,69 @@
         <h1 id="app-title" style="cursor:pointer;">Data Sync & Export/Import</h1>
     </header>
     <main class="content">
-        <section class="form-section data-sync-controls sync-portal-main" aria-labelledby="sync-heading">
-            <h2 id="sync-heading" class="summary-title">Export/Import Data</h2>
-            <div class="sync-portal-controls">
-                <label for="sync-type">Choose data:</label>
-                <select id="sync-type">
-                    <option value="all">All Local Storage</option>
-                    <option value="po">PO Investment</option>
-                    <option value="loans">Private Loans</option>
-                    <option value="both">Both</option>
-                </select>
-                <button type="button" id="export-json" class="secondary-btn"><i class="fa-solid fa-download"></i> Export as JSON</button>
-                <label for="import-json" class="secondary-btn" style="margin-bottom:0;">
-                    <i class="fa-solid fa-upload"></i> Import JSON
-                    <input type="file" id="import-json" accept="application/json" style="display:none">
-                </label>
-                <span id="import-filename"></span>
-            </div>
-        </section>
+        <div class="sync-portal-container">
+            <!-- Export/Import Section -->
+            <section class="sync-portal-section data-sync-controls" aria-labelledby="export-heading">
+                <h2 id="export-heading">Export/Import Data</h2>
+                <div class="sync-portal-controls">
+                    <div>
+                        <label for="sync-type">Choose data:</label>
+                        <select id="sync-type">
+                            <option value="all">All Local Storage</option>
+                            <option value="po">PO Investment</option>
+                            <option value="loans">Private Loans</option>
+                            <option value="both">Both</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="button" id="export-json" class="secondary-btn"><i class="fa-solid fa-download"></i> Export as JSON</button>
+                        <label for="import-json" class="secondary-btn" style="margin-bottom:0;">
+                            <i class="fa-solid fa-upload"></i> Import JSON
+                            <input type="file" id="import-json" accept="application/json" style="display:none">
+                        </label>
+                        <span id="import-filename"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cloud Sync Section -->
+            <section class="sync-portal-section data-sync-controls" aria-labelledby="cloud-sync-heading">
+                <h2 id="cloud-sync-heading">Cloud Sync</h2>
+                <!-- <p class="section-lead">Sync your savings data to the cloud and access it from any device. Your data is securely stored and synced across all your devices.</p> -->
+                
+
+
+                <!-- Progress Indicator -->
+                <div id="sync-progress">
+                    <i class="fa-solid fa-spinner fa-spin"></i> <span id="sync-progress-text">Processing...</span>
+                </div>
+
+                <!-- Sync Buttons (each with small info below) -->
+                <div class="btn-row">
+                    <div class="sync-btn-with-info">
+                        <button type="button" id="sync-to-db" class="secondary-btn" title="Upload local data to cloud">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud
+                        </button>
+                        <div class="sync-info-small" id="sync-info-to">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Last: <span id="last-sync-to-db">Never</span></span>
+                        </div>
+                    </div>
+
+                    <div class="sync-btn-with-info">
+                        <button type="button" id="sync-from-db" class="secondary-btn" title="Download data from cloud">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Sync from Cloud
+                        </button>
+                        <div class="sync-info-small" id="sync-info-from">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Last: <span id="last-sync-from-db">Never</span></span>
+                        </div>
+                    </div>
+
+                    <span id="sync-feedback"></span>
+                </div>
+            </section>
+        </div>
     </main>
     <div id="dialog-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:2000;"></div>
     <div id="confirm-dialog" class="modal" style="display:none;z-index:2001;">
@@ -125,6 +298,9 @@
     <script src="scripts/utils.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/loansStore.js"></script>
+    <script src="scripts/supabase-config.js"></script>
+    <script src="scripts/database-queries.js"></script>
+    <script src="scripts/supabase-sync.js"></script>
     <script src="scripts/sync-portal.js"></script>
 </body>
 </html>

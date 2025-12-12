@@ -213,4 +213,58 @@ function initSidebarToggle() {
 }
 
 initSidebarToggle();
+
+// Totals masking helper: masks values by default and toggles visibility when eye icon clicked.
+function initTotalsMasking(box) {
+    if (!box) return;
+    // Wrap numeric values in span.maskable-value for targeting
+    const spans = box.querySelectorAll('span');
+    spans.forEach(sp => {
+        // Only transform if not already processed
+        if (sp.querySelector('.maskable-value')) return;
+        const text = sp.textContent || '';
+        const idx = text.lastIndexOf(' ');
+        if (idx > 0) {
+            const label = text.substring(0, idx).trim();
+            const value = text.substring(idx + 1).trim();
+            // Store original value in data attribute for toggling
+            sp.innerHTML = `<b>${label}</b> <span class="maskable-value masked" data-value="${value}">****</span>`;
+        }
+    });
+
+    // Add toggle button if missing
+    let btn = box.querySelector('.totals-toggle');
+    if (!btn) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'totals-toggle'; btn.ariaLabel = 'Toggle value visibility';
+        btn.title = 'Show totals';
+        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 110-10 5 5 0 010 10z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></circle></svg>';
+        box.appendChild(btn);
+    }
+
+    function setMasked(masked) {
+        box.querySelectorAll('.maskable-value').forEach(el => {
+            if (masked) {
+                el.classList.add('masked');
+                el.textContent = '****';
+            } else {
+                el.classList.remove('masked');
+                el.textContent = el.getAttribute('data-value') || '';
+            }
+        });
+        btn.title = masked ? 'Show totals' : 'Hide totals';
+        btn.setAttribute('aria-pressed', String(!masked));
+    }
+
+    // default masked
+    setMasked(true);
+
+    btn.addEventListener('click', () => {
+        const isMasked = btn.classList.toggle('unmasked');
+        setMasked(!isMasked);
+    });
+}
+
+global.initTotalsMasking = initTotalsMasking;
 })(window);

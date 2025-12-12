@@ -109,6 +109,7 @@
                 <span><b>Total Loan (Active)</b> ${formatCurr(totalLoansAll)}</span>
                 <span><b>Total Interest</b> ${formatCurr(totalInterestAll)}</span>
             `;
+            initTotalsMasking(totalsBox);
         }
 
         // Update header styling

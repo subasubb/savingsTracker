@@ -647,9 +647,11 @@ button, .primary-btn, .secondary-btn { min-height: 44px; }
   margin-bottom: 2.5em;
   max-width: 600px;
   padding: 0.2em 0 1em 0.1em;
+  flex-wrap: wrap;
 }
 
 .form-section.data-sync-controls {
+  display: flow;
   max-width: 600px;
   margin-left: auto;
   margin-right: auto;
@@ -974,6 +976,27 @@ button, .primary-btn, .secondary-btn { min-height: 44px; }
 #totals-summary span:nth-child(1) {
   color: #2563eb;
 }
+
+/* Maskable totals UI */
+.maskable-value {
+  display: inline-block;
+  transition: opacity 0.18s ease;
+}
+.maskable-value.masked {
+  font-family: monospace;
+  letter-spacing: 2px;
+}
+.totals-toggle {
+  margin-left: 0.6rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0.2rem;
+  color: var(--color-muted);
+  vertical-align: middle;
+}
+.totals-toggle svg { opacity: 0.9; }
+.totals-toggle:hover { color: var(--color-primary); }
 #totals-summary span:nth-child(2) {
   color: #16a34a;
 }
@@ -1265,7 +1288,7 @@ input:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(2,6,23,0.45);
+  background: rgba(2,6,23,0.35);
   z-index: 1200;
 }
 .modal-panel {
@@ -1273,7 +1296,7 @@ input:disabled {
   padding: 1.15rem 1.25rem;
   border-radius: 8px;
   min-width: 320px;
-  max-width: 520px;
+  max-width: 640px;
   box-shadow: 0 12px 40px rgba(2,6,23,0.45);
 }
 .modal-panel h3 { margin: 0 0 0.6rem 0; color: var(--color-primary); }

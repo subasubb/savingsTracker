@@ -289,6 +289,9 @@ function renderFamilyTotals() {
         <span><b>Active Principal</b> ${formatCurrency(totalInvestment)}</span>
         <span><b>Current FY Interest</b> ${formatCurrency(totalCurrentFyInterest)}</span>
     `;
+    
+    // Initialize totals masking UI
+    initTotalsMasking(box);
 }
 
 function buildPersonAccordions() {
