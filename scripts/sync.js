@@ -152,7 +152,7 @@ syncToDbBtn && syncToDbBtn.addEventListener('click', async () => {
 });
 
 syncFromDbBtn && syncFromDbBtn.addEventListener('click', async () => {
-    if (!confirm('Download savings data from the cloud? New records will be merged with your local data.')) {
+    if (!confirm('Download savings data from the cloud? This will REPLACE your local data and update the cloud.')) {
         return;
     }
 

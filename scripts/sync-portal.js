@@ -390,13 +390,18 @@
 
         if (syncFromBtn) {
             syncFromBtn.addEventListener('click', async function(){
-                if (!await showConfirm('Download savings data from the cloud? New records will be merged with your local data.')) return;
+                // Default behavior: replace local data and push cloud after download
+                const replaceLocal = true;
+                const updateCloud = true;
+
+                const confirmMsg = 'Download savings data from the cloud? This will REPLACE your local data and update the cloud after download.';
+                if (!await showConfirm(confirmMsg)) return;
                 try {
                     syncFromBtn.disabled = true;
                     syncToBtn && (syncToBtn.disabled = true);
                     showProgress(true, 'Downloading data from cloud...');
                     showSyncFeedback('');
-                    const result = await window.SupabaseSync.syncFromDb(function(msg){ showProgress(true, msg); });
+                    const result = await window.SupabaseSync.syncFromDb({ replaceLocal: replaceLocal, pushCloud: updateCloud }, function(msg){ showProgress(true, msg); });
                     showProgress(false);
                     if (result && result.success) {
                         showSyncPopup('Sync Success', 'All Data Synced from Cloud Successfully', false);
@@ -404,7 +409,7 @@
                         window.dispatchEvent(new Event('storage'));
                         await updateSyncInfo();
                     } else {
-                        showSyncPopup('Sync Failed', 'Download from cloud failed', true);
+                        showSyncPopup('Sync Failed', result && result.message ? result.message : 'Download from cloud failed', true);
                     }
                 } catch (err) {
                     showProgress(false);

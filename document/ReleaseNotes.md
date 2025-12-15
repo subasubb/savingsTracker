@@ -1,5 +1,9 @@
 # Release Notes
 
+
+## *v2.4.2*
+- Fixed Sync issue from Cloud
+
 ## *v2.4.1*
 - Total summary values will be masked
 - created architecture diagram and module summary document
