@@ -1,5 +1,18 @@
 # Release Notes
 
+
+## *v2.4.2*
+- Fixed Sync issue from Cloud
+
+## *v2.4.1*
+- Total summary values will be masked
+- created architecture diagram and module summary document
+- Minor Bug fixes
+
+## *v2.4.0*
+- Introduce sync to Cloud DB
+- Bug fix and UI improvement
+
 ## *v2.3.4*
 - Fixed roundOff issue for amount
 - Export data will be encrypted
