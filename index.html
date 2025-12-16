@@ -8,17 +8,40 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
-<body>
+<body class="with-sidebar">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html" class="sidebar-link active" data-tooltip="PO Investment">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span class="sidebar-label">PO Investment</span>
+        </a>
+        <a href="loans-home.html" class="sidebar-link" data-tooltip="Private Loans">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span class="sidebar-label">Private Loans</span>
+        </a>
+        <a href="sync-portal.html" class="sidebar-link" data-tooltip="Sync">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="sidebar-label">Sync</span>
+        </a>
+        <a href="report.html" class="sidebar-link" data-tooltip="Report">
+            <i class="fa-solid fa-chart-bar"></i>
+            <span class="sidebar-label">Report</span>
+        </a>
+        <a href="settings.html" class="sidebar-link" data-tooltip="Settings">
+            <i class="fa-solid fa-gear"></i>
+            <span class="sidebar-label">Settings</span>
+        </a>
+    </div>
+
+    <script src="scripts/sidebar-toggle.js"></script>
+
     <header class="site-header">
-        <h1>Savings Tracker</h1>
+        <h1 id="app-title" style="cursor:pointer;">Savings Tracker</h1>
         <nav class="site-nav">
             <a href="index.html" aria-current="page"><i class="fa-solid fa-home"></i> Home</a>
             <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
             <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
             <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
-            <a href="export.html"><i class="fa-solid fa-file-export"></i> Export</a>
-            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
-            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+            
         </nav>
     </header>
 
@@ -60,6 +83,16 @@
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/interestFY.js"></script>
     <script src="scripts/index.js"></script>
+    <script>
+        (function(){
+            const h1 = document.getElementById('app-title');
+            if (h1) {
+                h1.addEventListener('click', function(){ window.location.href = 'home.html'; });
+                h1.addEventListener('keydown', function(e){ if (e.key === 'Enter') window.location.href = 'home.html'; });
+                h1.style.cursor = 'pointer';
+            }
+        })();
+    </script>
 </body>
 </html>
 

@@ -1,3 +1,14 @@
+#closed-loans-table {
+  background: linear-gradient(120deg, #f1f5fe 65%, #e0ecfa 100%);
+  border-radius: 1.1em;
+  box-shadow: 0 2px 8px -4px #aac6e033;
+  overflow: hidden;
+}
+#closed-loans-table th, #closed-loans-table td {
+  background: transparent;
+  border-bottom: 1.5px solid var(--color-border);
+  border-radius: 8px;
+}
 :root {
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.5;
@@ -153,15 +164,39 @@ select option:checked {
 .export-section:hover {
     box-shadow: 0 15px 40px rgba(15, 23, 42, 0.12);
 }
+/* Month panels (prev/next) styling */
+.month-panels {
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.month-panels > div {
+  transition: all 0.18s ease;
+}
+.month-panels > div:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(2,6,23,0.06);
+}
+.month-panels > div { cursor: pointer; }
+.month-panels .amount { font-size: 1.2rem; font-weight:700; color:var(--color-primary); }
+
+/* subtle table density improvements */
+th, td { padding: 0.7rem 0.9rem; }
+.responsive-table tbody tr td { font-size: 0.95rem; }
+
+#prev-month-interest.active { border-left: 4px solid #f87171; }
+#next-month-interest.active { border-right: 4px solid #34d399; }
 
 .responsive-table {
-    overflow-x: auto;
+    overflow-x: visible;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 600px;
+    min-width: auto;
 }
 
 thead {
@@ -171,10 +206,12 @@ thead {
 
 th,
 td {
-    padding: 0.85rem 1.1rem;
-    text-align: left;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-    white-space: nowrap;
+  padding: 0.85rem 1.1rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 th {
@@ -250,6 +287,17 @@ tfoot tr td {
 .danger-btn:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 3px;
+}
+
+.secondary-btn.paid-confirmed {
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    color: #15803d;
+    border-color: #86efac;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+}
+
+.secondary-btn.paid-confirmed:hover {
+    background: linear-gradient(135deg, #c6f6d5, #a7f3d0);
 }
 
 .form-grid {
@@ -462,7 +510,7 @@ th.sort-desc::after {
   color: var(--color-secondary);
   box-shadow: 0 2px 16px -8px #dee6ee23;
   padding: 1.4em 2em 2em;
-  max-width: 940px;
+  max-width: 1100px;
   width: 100%;
   margin-left: auto;
   margin-right: auto;
@@ -492,8 +540,45 @@ th.sort-desc::after {
   background: transparent;
 }
 
+/* --- Mobile responsive tweaks --- */
+@media (max-width: 768px) {
+  :root { font-size: 14px; }
+  .site-header { padding: 0.75rem 1rem; }
+  .site-header h1 { font-size: 1.15rem; }
+  .site-nav { display: none; }
+  .app-sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 56px; padding-top: 3.5rem; overflow-y: auto; z-index: 30; }
+  .app-sidebar .sidebar-link { padding: 0.6rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+  .app-sidebar .sidebar-label { display: none; }
+  .content { padding: 1rem; }
+  .table-section, .form-section, .graph-section, .export-section { padding: 0.9rem; border-radius: 1rem; }
+  th, td { padding: 0.65rem 0.5rem; font-size: 0.9rem; }
+  .primary-btn, .secondary-btn, .danger-btn { padding: 0.5rem 0.8rem; font-size: 0.95rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .hero { padding: 1rem; }
+  .chart-card { padding: 0.85rem; }
+  .responsive-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 640px; }
+  .modal-panel { width: 100%; max-width: 100%; border-radius: 0; height: 100vh; box-sizing: border-box; }
+  .modal { align-items: flex-end; }
+}
+
+@media (max-width: 420px) {
+  :root { font-size: 13px; }
+  .site-header h1 { font-size: 1rem; }
+  .app-sidebar { width: 48px; }
+  th, td { padding: 0.55rem 0.4rem; font-size: 0.85rem; }
+  .primary-btn, .secondary-btn { font-size: 0.9rem; padding: 0.45rem 0.6rem; }
+}
+
+/* Make controls comfortably tappable */
+button, .primary-btn, .secondary-btn { min-height: 44px; }
+
+/* Ensure large tables scroll horizontally and header stays visible */
+.responsive-table { -webkit-overflow-scrolling: touch; }
+
+
 .summary-table th {
-  text-align: left;
+  text-align: center;
   background: none;
   color: var(--color-secondary);
   font-weight: 500;
@@ -503,7 +588,7 @@ th.sort-desc::after {
 }
 
 .summary-table td {
-  text-align: left;
+  text-align: center;
   color: var(--color-secondary);
   font-size: 1.02em;
   font-weight: 500;
@@ -584,9 +669,11 @@ th.sort-desc::after {
   margin-bottom: 2.5em;
   max-width: 600px;
   padding: 0.2em 0 1em 0.1em;
+  flex-wrap: wrap;
 }
 
 .form-section.data-sync-controls {
+  display: flow;
   max-width: 600px;
   margin-left: auto;
   margin-right: auto;
@@ -888,7 +975,7 @@ th.sort-desc::after {
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  max-width: 580px;
+  max-width: 600px;
   gap: 2.1em;
   padding: 0.65em 1.5em 0.4em 1.5em;
   margin: 0.2em auto 0.9em auto;
@@ -911,6 +998,27 @@ th.sort-desc::after {
 #totals-summary span:nth-child(1) {
   color: #2563eb;
 }
+
+/* Maskable totals UI */
+.maskable-value {
+  display: inline-block;
+  transition: opacity 0.18s ease;
+}
+.maskable-value.masked {
+  font-family: monospace;
+  letter-spacing: 2px;
+}
+.totals-toggle {
+  margin-left: 0.6rem;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 0.2rem;
+  color: var(--color-muted);
+  vertical-align: middle;
+}
+.totals-toggle svg { opacity: 0.9; }
+.totals-toggle:hover { color: var(--color-primary); }
 #totals-summary span:nth-child(2) {
   color: #16a34a;
 }
@@ -968,15 +1076,19 @@ th.sort-desc::after {
   padding: 0.95em 1.2em 1.5em 1.2em;
   border-top: 1px solid #dde4f0;
   background: #fbfcff;
-  display: none;
+  display: none !important;
   animation: fadeIn 0.23s;
   width: 100%;
+  flex-direction: unset !important;
+  gap: unset !important;
 }
 .person-summary-details .responsive-table {
   margin-right: 0;
 }
 .person-summary-accordion.open .person-summary-details {
-  display: block;
+  display: block !important;
+  flex-direction: unset !important;
+  gap: unset !important;
 }
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -1092,4 +1204,384 @@ input:disabled {
   cursor: not-allowed;
   border-color: #d1d5db !important;
 }
+
+/* Summary Cards for Loans and other modules */
+.summary-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+  padding: 0;
+}
+
+.summary-card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+.summary-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+
+/* Loans-person specific summary card tweaks for a clearer, friendlier UI */
+.loans-root .summary-totals { gap: 1rem; }
+.loans-root .summary-card {
+  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  text-align: center;
+  background: linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+  border: 1px solid rgba(37,99,235,0.06);
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.loans-root .summary-card-label {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.loans-root .summary-card-value {
+  font-size: 1.45rem;
+  color: var(--color-primary);
+  font-weight: 800;
+}
+.loans-root .summary-card button.primary-btn {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.95rem;
+  border-radius: 0.6rem;
+}
+
+/* Make tables slightly more airy in person page */
+.loans-root table.summary-table th, .loans-root table.summary-table td {
+  padding: 0.9rem 1.2rem;
+}
+
+
+.summary-card-label {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.summary-card-value {
+  font-size: 1.8rem;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* Person Summary List for Loans (namespaced under .loans-root) */
+.loans-root .person-summary-item {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  padding: 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.loans-root .person-summary-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+
+.loans-root .person-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+/* Modal for record payment */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2,6,23,0.35);
+  z-index: 1200;
+}
+.modal-panel {
+  background: var(--color-surface);
+  padding: 1.15rem 1.25rem;
+  border-radius: 8px;
+  min-width: 320px;
+  max-width: 640px;
+  box-shadow: 0 12px 40px rgba(2,6,23,0.45);
+}
+.modal-panel h3 { margin: 0 0 0.6rem 0; color: var(--color-primary); }
+
+/* Overlay used for centered modals (sync progress uses this) */
+.dialog-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh; background: rgba(2,6,23,0.45); z-index: 1100; display: none; }
+.dialog-overlay:not(.hidden) { display: block; }
+
+/* Centered sync progress modal specific tweaks */
+#sync-progress-modal .modal-panel { max-width: 520px; min-width: 320px; text-align: center; }
+#sync-progress-modal .sync-progress-bar { height: 12px; border-radius: 999px; overflow: hidden; background: rgba(2,6,23,0.06); }
+#sync-progress-modal-fill { height: 100%; width: 0%; background: linear-gradient(90deg,#60a5fa,#2563eb); transition: width 240ms ease; }
+#sync-progress-modal-percent { margin-top: 0.6rem; font-weight: 700; color: var(--color-primary); }
+
+/* Ensure `.modal.hidden` hides content visually and pointer-events */
+.modal.hidden { opacity: 0; pointer-events: none; }
+.modal { transition: opacity 160ms ease; }
+
+/* Modal form improvements for clarity and spacing */
+.modal-panel label {
+  display: block;
+  margin-bottom: 0.65rem;
+  font-size: 0.95rem;
+  color: var(--color-secondary);
+}
+.modal-panel input[type="date"],
+.modal-panel input[type="number"],
+.modal-panel input[type="text"] {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+  box-shadow: inset 0 1px 2px rgba(2,6,23,0.03);
+  font-size: 1rem;
+}
+.modal-panel .modal-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+.modal-panel .modal-note {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 520px) {
+  .modal-panel { padding: 0.9rem; margin: 1rem; width: calc(100% - 2rem); }
+}
+
+/* Sidebar for app switcher */
+.app-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 220px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  padding: 1.2rem 0.8rem;
+  box-shadow: 2px 0 10px rgba(2,6,23,0.04);
+  z-index: 1100;
+}
+.app-sidebar .brand { display:flex;align-items:center;gap:0.6rem;padding:0.2rem 0.6rem;margin-bottom:1rem }
+.app-sidebar a { display:block;padding:1rem 0.6rem;color:var(--color-secondary);text-decoration:none;border-radius:1rem;margin:0.25rem 0 }
+.app-sidebar a.active, .app-sidebar a:hover { background: rgba(37,99,235,0.06); color:var(--color-primary); }
+
+/* style for the toggle placed inside the sidebar */
+.app-sidebar #sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--color-primary);
+  margin-bottom: 0.6rem;
+  cursor: pointer;
+}
+.app-sidebar #sidebar-toggle i { font-size: 1.05rem; }
+
+/* When sidebar exists, add left padding to main content so nothing is hidden */
+.with-sidebar .site-header { margin-left: 220px; }
+.with-sidebar .content { padding-left: calc(1rem + 220px); }
+
+@media (max-width: 900px) {
+  .app-sidebar { display: none; }
+  .with-sidebar .site-header { margin-left: 0; }
+  .with-sidebar .content { padding-left: initial; }
+}
+
+
+.person-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.person-stats {
+  background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
+  color: white;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.person-summary-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.95rem;
+}
+
+.detail-row:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.detail-row:last-child {
+  padding-bottom: 0;
+}
+
+.detail-value {
+  font-weight: 600;
+  color: var(--color-secondary);
+}
+
+.summary-empty {
+  color: var(--color-muted);
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .summary-totals {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .summary-card {
+    padding: 1rem;
+  }
+
+  .summary-card-label {
+    font-size: 0.8rem;
+  }
+
+  .summary-card-value {
+    font-size: 1.4rem;
+  }
+
+  .person-summary-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .person-stats {
+    align-self: flex-start;
+  }
+}
+
+/* Collapsible sidebar support: when collapsed keep icons visible and clickable,
+   hide only the textual labels (.sidebar-label). */
+.app-sidebar.collapsed {
+  width: 64px !important;
+  overflow: visible;
+  align-items: center;
+}
+.app-sidebar.collapsed .sidebar-label {
+  display: none !important;
+}
+.app-sidebar.collapsed .sidebar-link {
+  justify-content: center;
+  padding-left: 0.25rem;
+}
+.app-sidebar .sidebar-link i { width: 28px; text-align: center; }
+.app-sidebar .sidebar-link .sidebar-label { margin-left: 12px;    font-size: 18px;
+    font-weight: 700; }
+
+/* keep toggle clickable and positioned */
+#sidebar-toggle { margin-right: 0.8rem; }
+
+/* adjust page when sidebar is collapsed */
+.with-sidebar.sidebar-collapsed .site-header { margin-left: 64px; }
+.with-sidebar.sidebar-collapsed .content { padding-left: calc(1rem + 64px); }
+
+/* Tooltip for collapsed sidebar: show on hover only when collapsed */
+.app-sidebar.collapsed .sidebar-link::after {
+  content: attr(data-tooltip);
+  display: none;
+  position: absolute;
+  left: 68px;
+  /* top: 50%; */
+  transform: translateY(-50%);
+  background: #fff;
+  color: #0f172a;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(15,23,42,0.06);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.12);
+  white-space: nowrap;
+  z-index: 1200;
+  font-size: 0.95rem;
+}
+.app-sidebar.collapsed .sidebar-link:hover::after {
+  display: block;
+}
+
+/* Ensure sidebar hidden on small screens still works */
+@media (max-width: 900px) {
+  .app-sidebar { display: none !important; }
+  .with-sidebar .site-header { margin-left: 0; }
+  .with-sidebar .content { padding-left: initial; }
+}
+
+/* Namespace loans-specific person-summary styles so they don't conflict
+   with savings summary accordion styles. Pages that belong to the loans
+   app should include `loans-root` on the body. */
+.loans-root .person-summary-item {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  padding: 1.5rem;
+  transition: all 0.2s ease;
+}
+.loans-root .person-summary-item:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+.loans-root .person-summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.loans-root .person-summary-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Modal and toast transitions for smoother UX */
+.modal { transition: opacity 160ms ease; }
+.modal.hidden { opacity: 0; pointer-events: none; }
+.modal .modal-panel { transform: translateY(-8px); opacity: 0; transition: transform 180ms ease, opacity 180ms ease; }
+.modal:not(.hidden) .modal-panel { transform: translateY(0); opacity: 1; }
+
+.toast { transition: opacity 180ms ease, transform 180ms ease; }
+.toast.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+.toast { opacity: 1; }
+
 

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sync Data • Private Loans Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body class="with-sidebar loans-root">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html">PO Investment</a>
+        <a href="loans-home.html" class="active">Private Loans</a>
+    </div>
+
+    <header class="site-header">
+        <h1 id="app-title" style="cursor:pointer;">Private Loans Tracker</h1>
+        <nav class="site-nav">
+            <a href="loans-home.html"><i class="fa-solid fa-home"></i> Home</a>
+            <a href="loans-manage.html"><i class="fa-solid fa-money-bill"></i> Manage Loans</a>
+            <a href="loans-summary.html"><i class="fa-solid fa-list-check"></i> Loan Summary</a>
+            <a href="loans-sync.html" aria-current="page"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
+            
+        </nav>
+    </header>
+
+    <main class="content">
+        <section class="form-section data-sync-controls" aria-labelledby="sync-heading">
+            <h2 id="sync-heading" class="summary-title">Import/Export & Sync Data</h2>
+            <p class="section-lead" style="margin-bottom:1.4em;max-width:600px">You can export all your loans data to a backup file and restore it on another device. No account or sign-in needed—just use these as a backup/restore tool.</p>
+            <div class="btn-row" style="margin-bottom:2.4em">
+                <button type="button" id="export-json" class="secondary-btn"><i class="fa-solid fa-download"></i> Export Data</button>
+                <label for="import-json" class="secondary-btn"><i class="fa-solid fa-upload"></i> Import Data<input type="file" id="import-json" accept="application/json" style="display:none"></label>
+                <span id="import-feedback" style="margin-left:2em;font-size:0.98em;color:#16a34a"></span>
+            </div>
+        </section>
+    </main>
+
+    
+
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/loansStore.js"></script>
+    <script src="scripts/loans-sync.js"></script>
+    <script>
+        (function(){
+            const h1 = document.getElementById('app-title');
+            if (h1) {
+                h1.addEventListener('click', function(){ window.location.href = 'home.html'; });
+                h1.addEventListener('keydown', function(e){ if (e.key === 'Enter') window.location.href = 'home.html'; });
+                h1.style.cursor = 'pointer';
+            }
+        })();
+    </script>
+</body>
+</html>
