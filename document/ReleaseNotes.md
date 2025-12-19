@@ -1,5 +1,8 @@
 # Release Notes
 
+## *v2.5.2*
+- Improved UI and added colors to icons
+
 ## *v2.5.1*
 - Fixed amount mismatch with next month interest
 - Fixed progress bar in sync screen

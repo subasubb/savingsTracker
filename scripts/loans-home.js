@@ -389,7 +389,24 @@
             const interest = formatCurrencyINRNoDecimals(g.interestSum);
             if (allPaid) totalPaidSum += Number((g.interestSum || 0));
             else totalUnpaidSum += Number((g.interestSum || 0));
-            const status = allPaid ? `<span class="status-active">Paid</span>` : `<span class="status-inactive">Unpaid</span>`;
+            // Render a compact, colored status chip and set row class for subtle highlighting
+            let statusHtml = '';
+            let rowClass = '';
+            if (allPaid) {
+                statusHtml = `<span class="status-chip paid"><span class="dot"></span> Paid</span>`;
+                rowClass = 'paid';
+            } else {
+                // classify unpaid as 'overdue' if viewing a previous month (offset < 0), else 'due'
+                const isOverdue = (offset < 0);
+                if (isOverdue) {
+                    statusHtml = `<span class="status-chip overdue"><span class="dot"></span> Overdue</span>`;
+                    rowClass = 'overdue';
+                } else {
+                    statusHtml = `<span class="status-chip due"><span class="dot"></span> Due</span>`;
+                    rowClass = 'due';
+                }
+            }
+
             let paidOn = '';
             if (allPaid) {
                 const dates = g.loans
@@ -403,13 +420,14 @@
                     paidOn = formatDateLocal(paidOn);
                 }
             }
+
             const actionBtn = allPaid ? `<button class="secondary-btn" data-person="${encodeURIComponent(person)}" data-action="edit">Edit</button>` : `<button class="secondary-btn" data-person="${encodeURIComponent(person)}">Record Payment</button>`;
             return `
-                <tr>
+                <tr class="${rowClass}">
                     <td style="text-align:center">${idx + 1}</td>
                     <td style="text-align:center">${person}</td>
                     <td style="text-align:center">${interest}</td>
-                    <td style="text-align:center">${status}</td>
+                    <td style="text-align:center">${statusHtml}</td>
                     <td style="text-align:center">${paidOn || '-'}</td>
                     <td style="text-align:center">${actionBtn}</td>
                 </tr>
@@ -547,10 +565,14 @@
             renderMonthPanels();
         });
 
-        // Allow clicking the banner to dismiss
+        // Allow clicking the banner or the close button to dismiss
         const banner = document.getElementById('unpaid-interest-alert');
         if (banner) {
             banner.addEventListener('click', () => { banner.style.display = 'none'; });
+            const btn = document.getElementById('unpaid-alert-close');
+            if (btn) {
+                btn.addEventListener('click', (ev) => { ev.stopPropagation(); banner.style.display = 'none'; });
+            }
         }
     }
 

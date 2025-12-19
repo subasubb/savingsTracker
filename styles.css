@@ -20,8 +20,20 @@
     --color-border: #d4dbe5;
     --color-bg: #f8fafc;
     --color-surface: #ffffff;
+
+    /* Semantic & accent colors */
+    --color-success: #16a34a;
+    --color-danger: #ef4444;
+    --color-warning: #f59e0b;
+    --color-info: #0ea5e9;
+    --accent-indigo: #6366f1;
+    --accent-teal: #14b8a6;
+    --accent-rose: #fb7185;
+
     background-color: var(--color-bg);
     color: var(--color-secondary);
+    color-scheme: light;
+    --glass-surface: rgba(255,255,255,0.6);
 }
 
 * {
@@ -72,12 +84,13 @@ select option:checked {
     justify-content: space-between;
     align-items: center;
     padding: 1.25rem clamp(1rem, 4vw, 3rem);
-        background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.6));
+    border-bottom: 1px solid rgba(15,23,42,0.06);
     position: sticky;
     top: 0;
     z-index: 10;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 6px 20px rgba(2, 6, 23, 0.06);
+    backdrop-filter: blur(6px);
 }
 
 .site-header h1 {
@@ -97,6 +110,9 @@ select option:checked {
     align-items: center;
     gap: 0.4rem;
 }
+
+.site-nav a i { margin-right: 0.45rem; color: var(--color-muted); width: 1.1rem; text-align: center; transition: color 0.15s ease, transform 0.12s ease; }
+.site-nav a[aria-current="page"] i, .site-nav a:hover i { color: var(--color-primary); transform: translateY(-1px) scale(1.05); }
 
 .site-nav a[aria-current="page"],
 .site-nav a:hover {
@@ -164,6 +180,27 @@ select option:checked {
 .export-section:hover {
     box-shadow: 0 15px 40px rgba(15, 23, 42, 0.12);
 }
+
+/* Alerts */
+.alert {
+  padding: 0.9rem 1rem;
+  border-radius: 0.9rem;
+  display:flex;
+  gap:0.8rem;
+  align-items:flex-start;
+  justify-content:space-between;
+  border: 1px solid rgba(15,23,42,0.04);
+  background: linear-gradient(90deg, rgba(255,255,255,0.8), rgba(248,250,255,0.9));
+}
+.alert i { font-size:1.2rem; }
+.alert .alert-title { margin:0; font-weight:800; color: var(--color-danger); font-size:1rem; }
+.alert .alert-message { margin:0; color: rgba(0,0,0,0.72); }
+.alert.alert-danger { background: linear-gradient(135deg,#fff5f5,#fff1f2); border-color: rgba(244,63,94,0.08); }
+.alert.alert-warning { background: linear-gradient(135deg,#fffbeb,#ffedd5); border-color: rgba(245,158,11,0.08); }
+.alert.alert-info { background: linear-gradient(135deg,#ecfeff,#f0f9ff); border-color: rgba(14,165,233,0.08); }
+.alert.alert-danger i { color: var(--color-danger); }
+.alert.alert-warning i { color: var(--color-warning); }
+.alert.alert-info i { color: var(--color-info); }
 /* Month panels (prev/next) styling */
 .month-panels {
   gap: 1rem;
@@ -464,6 +501,41 @@ tfoot tr td {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
+
+/* Button variants */
+.btn-ghost {
+  background: transparent;
+  border: 1px solid rgba(15,23,42,0.06);
+  color: var(--color-secondary);
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.8rem;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-outline {
+  background: transparent;
+  border: 1px dashed rgba(15,23,42,0.06);
+  color: var(--color-muted);
+}
+.btn-icon { display: inline-flex; align-items: center; gap:0.5rem; padding:0.45rem 0.6rem; border-radius:0.6rem; }
+
+/* Small badges */
+.badge { display:inline-block; padding:0.18rem 0.5rem; border-radius:999px; font-size:0.85rem; font-weight:700; background: rgba(0,0,0,0.04); color:var(--color-secondary); }
+.badge.info { background: linear-gradient(90deg,#ecfeff,#f0f9ff); color:var(--color-info); }
+.badge.success { background: linear-gradient(90deg,#dcfce7,#bbf7d0); color:#059669; }
+
+/* Status table row highlight */
+tbody tr.paid { background: linear-gradient(90deg, rgba(16,185,129,0.06), rgba(16,185,129,0.02)); }
+tbody tr.due { background: linear-gradient(90deg, rgba(245,158,11,0.04), rgba(245,158,11,0.01)); }
+tbody tr.overdue { background: linear-gradient(90deg, rgba(239,68,68,0.04), rgba(239,68,68,0.01)); }
+
+/* Make svg icons colorable by currentColor */
+.svg-current { color: var(--color-muted); }
+.svg-current svg { width: 1.1rem; height: 1.1rem; display:inline-block; vertical-align:middle; }
+.svg-current svg path { fill: currentColor; }
+
+/* subtle motion helpers */
+.animate-tilt { transition: transform 0.15s ease; }
+.animate-tilt:hover { transform: rotate(-3deg) translateY(-2px); }
 
 th.sortable {
     cursor: pointer;
@@ -771,6 +843,28 @@ button, .primary-btn, .secondary-btn { min-height: 44px; }
 .notify .notify-close:hover { opacity: 1; }
 
 @keyframes slideInRight { from { opacity: 0; transform: translateX(18px);} to { opacity: 1; transform: translateX(0);} }
+
+/* Accessibility: improved focus rings for keyboard users */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.22); outline-offset: 2px; border-radius: 6px; }
+
+/* Dark mode helpers (opt-in via <body class="dark">) */
+body.dark {
+  --color-bg: #0b1220;
+  --color-surface: #071224;
+  --color-secondary: #dbeafe;
+  --color-muted: #94a3b8;
+  --color-primary: #60a5fa;
+  --color-border: rgba(255,255,255,0.06);
+  background-color: var(--color-bg);
+  color: var(--color-secondary);
+  background-image: none;
+}
+
+/* small utility classes */
+.muted { color: var(--color-muted); }
+.small { font-size: 0.9rem; }
+.text-center { text-align: center; }
 
 @media (max-width: 720px) {
     .site-header {
@@ -1378,15 +1472,37 @@ input:disabled {
   top: 0;
   bottom: 0;
   width: 220px;
-  background: var(--color-surface);
+  background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(246,250,255,0.85));
   border-right: 1px solid var(--color-border);
   padding: 1.2rem 0.8rem;
-  box-shadow: 2px 0 10px rgba(2,6,23,0.04);
+  box-shadow: 2px 8px 30px rgba(2,6,23,0.06);
   z-index: 1100;
+  transition: width 160ms ease, box-shadow 160ms ease, background 160ms ease;
 }
 .app-sidebar .brand { display:flex;align-items:center;gap:0.6rem;padding:0.2rem 0.6rem;margin-bottom:1rem }
-.app-sidebar a { display:block;padding:1rem 0.6rem;color:var(--color-secondary);text-decoration:none;border-radius:1rem;margin:0.25rem 0 }
-.app-sidebar a.active, .app-sidebar a:hover { background: rgba(37,99,235,0.06); color:var(--color-primary); }
+.app-sidebar a { display:block;padding:0.9rem 0.6rem;color:var(--color-secondary);text-decoration:none;border-radius:0.9rem;margin:0.25rem 0; display:flex; gap:0.8rem; align-items:center; }
+
+/* Colored sidebar icons mapping (no HTML edits required) */
+.app-sidebar a[href$="index.html"] i { color: var(--accent-indigo); }
+.app-sidebar a[href$="loans-home.html"] i { color: var(--accent-teal); }
+.app-sidebar a[href$="sync-portal.html"] i { color: var(--color-info); }
+.app-sidebar a[href$="report.html"] i { color: var(--accent-indigo); }
+.app-sidebar a[href$="settings.html"] i { color: var(--color-muted); }
+
+/* Make icons lively */
+.app-sidebar a i { font-size: 1.25rem; transition: transform 0.12s ease, color 0.12s ease; }
+.app-sidebar a:hover i { transform: translateX(6px) scale(1.06); }
+
+/* Active sidebar styles with colored accent */
+.app-sidebar a.active { box-shadow: inset 4px 0 0 0 rgba(99,102,241,0.12); background: linear-gradient(90deg, rgba(99,102,241,0.04), rgba(20,184,166,0.02)); color: var(--color-primary); }
+
+/* Status chips and small badges */
+.status-chip { display:inline-flex; gap:0.5rem; align-items:center; padding:0.2rem 0.55rem; border-radius:999px; font-weight:700; font-size:0.85rem; color: #fff; }
+.status-chip .dot { width:8px; height:8px; border-radius:99px; background: rgba(255,255,255,0.6); opacity:0.9; }
+.status-chip.paid { background: linear-gradient(135deg, #10b981, #059669); }
+.status-chip.due { background: linear-gradient(135deg, #f59e0b, #f97316); }
+.status-chip.overdue { background: linear-gradient(135deg, #ef4444, #f43f5e); }
+
 
 /* style for the toggle placed inside the sidebar */
 .app-sidebar #sidebar-toggle {
@@ -1515,8 +1631,8 @@ input:disabled {
 #sidebar-toggle { margin-right: 0.8rem; }
 
 /* adjust page when sidebar is collapsed */
-.with-sidebar.sidebar-collapsed .site-header { margin-left: 64px; }
-.with-sidebar.sidebar-collapsed .content { padding-left: calc(1rem + 64px); }
+.with-sidebar.sidebar-collapsed .site-header { margin-left: 64px; transition: margin-left 160ms ease; }
+.with-sidebar.sidebar-collapsed .content { padding-left: calc(1rem + 64px); transition: padding-left 160ms ease; }
 
 /* Tooltip for collapsed sidebar: show on hover only when collapsed */
 .app-sidebar.collapsed .sidebar-link::after {
