@@ -1,0 +1,6 @@
+{
+  "appId": "com.fintracker.app",
+  "appName": "FinTracker",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
