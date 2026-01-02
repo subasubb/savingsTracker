@@ -124,7 +124,7 @@ select option:checked {
 
 .content {
     flex: 1;
-    padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 4rem);
+    padding: clamp(1rem, 3vw, 1rem) clamp(1rem, 2vw, 4rem);
     display: flex;
     flex-direction: column;
 }
@@ -222,7 +222,7 @@ th, td { padding: 0.7rem 0.9rem; }
 .responsive-table tbody tr td { font-size: 0.95rem; }
 
 #prev-month-interest.active { border-left: 4px solid #f87171; }
-#next-month-interest.active { border-right: 4px solid #34d399; }
+#next-month-interest { border-right: 4px solid #34d399; }
 
 .responsive-table {
     overflow-x: visible;
@@ -263,6 +263,23 @@ tbody tr:hover {
     background: rgba(37, 99, 235, 0.08);
     transition: background-color 0.15s ease;
 }
+
+/* Sortable headers */
+/* Use the same sortable header visuals as other tables (arrows via ::after) */
+th.sortable { cursor: pointer; user-select: none; position: relative; }
+th.sortable.sort-asc::after { content: '\25B2'; /* up arrow */ display: inline; color: #2563eb; margin-left: 0.35rem; }
+th.sortable.sort-desc::after { content: '\25BC'; /* down arrow */ display: inline; color: #2563eb; margin-left: 0.35rem; }
+
+/* Sticky table head for better UX */
+.responsive-table thead th { position: sticky; top: 0; z-index: 2; backdrop-filter: blur(4px); }
+
+/* Minor status chip polish */
+.status-chip { display:inline-flex; gap:0.5rem; align-items:center; padding:0.28rem 0.65rem; border-radius:999px; font-weight:700; font-size:0.85rem; color: #fff; box-shadow: 0 4px 18px rgba(2,6,23,0.06); }
+.status-chip .dot { width:8px; height:8px; border-radius:99px; background: rgba(255,255,255,0.7); opacity:0.95; border: 1px solid rgba(255,255,255,0.15); }
+
+/* Modal polish */
+.modal { display:flex; align-items:center; justify-content:center; background: rgba(2,6,23,0.28); }
+.modal .modal-panel { max-width: 580px; padding: 1.1rem; border-radius: 0.85rem; box-shadow: 0 20px 60px rgba(2,6,23,0.22); }
 
 .empty-row td {
     text-align: center;
@@ -1700,4 +1717,7 @@ input:disabled {
 .toast.hidden { opacity: 0; transform: translateY(-8px); pointer-events: none; }
 .toast { opacity: 1; }
 
+h2#current-month-interest-heading {
+    text-align: center;
+}
 

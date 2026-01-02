@@ -45,34 +45,23 @@
     </header>
 
     <main class="content">
-        <section id="unpaid-interest-alert" class="table-section alert alert-danger" style="margin-top:1em;display:none;">
-            <div style="display:flex;align-items:center;gap:0.8rem;justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:0.8rem;">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <div>
-                        <h3 class="alert-title">Unpaid Interest Alert</h3>
-                        <p id="unpaid-interest-message" class="alert-message"></p>
-                    </div>
-                </div>
-                <button id="unpaid-alert-close" class="link-button" aria-label="Dismiss" style="font-size:1.1rem;padding:0 0.4rem;">&times;</button>
-            </div>
-        </section>
+
 
         <section class="table-section" aria-labelledby="current-month-interest-heading" style="margin-top:1em;">
             <h2 id="current-month-interest-heading"><i class="fa-solid fa-calendar-day"></i> Current Month Interest</h2>
-            <p class="section-lead" style="margin-bottom:1em;">Summary of interest amounts for the current month grouped
-                by person. Use the Record Payment action to mark the month's interest as paid.</p>
+            <!-- <p class="section-lead" style="margin-bottom:1em;">Summary of interest amounts for the current month grouped
+                by person. Use the Record Payment action to mark the month's interest as paid.</p> -->
             <div class="month-panels"
                 style="display:flex;justify-content:space-between;gap:1rem;margin-bottom:1rem;align-items:center;">
                 <div id="prev-month-interest"
-                    style="flex:1;padding:0.8rem;border-radius:8px;border:1px solid #e2e8f0;background:#fff;cursor:pointer;">
+                    style="flex:1;padding:0.8rem;border-radius:20px;background:#e4e4e4;cursor:pointer;text-align:center;">
                     <div style="font-weight:700;color:#0f172a;">Previous Month</div>
                     <div id="prev-month-amount" style="font-size:1.2rem;color:#0369a1;margin-top:0.3rem;">—</div>
                     <div id="prev-month-unpaid-count" style="font-size:0.85rem;color:#b91c1c;margin-top:0.2rem;">—</div>
                 </div>
                 <div style="flex:2"></div>
                 <div id="next-month-interest"
-                    style="flex:1;padding:0.8rem;border-radius:8px;border:1px solid #e2e8f0;background:#fff;text-align:right;">
+                    style="flex:1;padding:0.8rem;border-radius:20px;background:#e4e4e4;text-align:center;">
                     <div style="font-weight:700;color:#0f172a;">Next Month</div>
                     <div id="next-month-amount" style="font-size:1.2rem;color:#059669;margin-top:0.3rem;">—</div>
                     <div id="next-month-note" style="font-size:0.85rem;color:#64748b;margin-top:0.2rem;">Estimated
@@ -85,10 +74,10 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Name</th>
-                            <th>Interest (₹)</th>
-                            <th>Status</th>
-                            <th>Paid On</th>
+                            <th class="sortable" data-key="name">Name</th>
+                            <th class="sortable" data-key="interest">Interest (₹)</th>
+                            <th class="sortable" data-key="status">Status</th>
+                            <th class="sortable" data-key="paidOn">Paid On</th>
                             <th>Action</th>
                         </tr>
                     </thead>

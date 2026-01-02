@@ -1,5 +1,15 @@
 # Release Notes
 
+## *v2.5.4*
+- Fixed: Column sorting for the Loans Home table now matches the `Loan Summary` table behavior (click headers to sort; arrows indicate direction).
+- Improved: overall Loans Home UI (cleaner headers, sticky table head, polished status chips and modal).
+
+## *v2.5.3*
+- Fixed: Use recorded payment amounts for edited monthly payments; updated interest display in `loans-home.js`.
+- Fixed: Current month status now shows **Due** (not Overdue) using month comparison.
+- Fixed: Closed loans excluded from future interest lists; historical months up to the loan's close month will still show interest (if applicable).
+- Removed: the `unpaid-interest-alert` toast/banner from Loans home (simplified UX).
+
 ## *v2.5.2*
 - Improved UI and added colors to icons
 

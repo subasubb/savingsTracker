@@ -49,6 +49,12 @@
             const loanMonthKey = `${loanDate.getFullYear()}-${String(loanDate.getMonth() + 1).padStart(2, '0')}`;
             if (loanMonthKey > monthKey) continue;
 
+            // If loan is closed, only include it for months up to and including its closed month
+            if (loan.closed) {
+                const closedMonth = loan.closedOn ? loan.closedOn.substring(0,7) : null;
+                // If closedOn is missing or the loan was closed before this month, skip
+                if (!closedMonth || monthKey > closedMonth) continue;
+            }
 
             const person = loan.person || 'Unknown';
             if (!groups[person]) groups[person] = { interestSum: 0, loans: [] };
@@ -111,6 +117,13 @@
             const loanStart = new Date(loan.loanDate + 'T00:00:00');
             if (loanStart > monthEnd) return;
 
+            // If loan is closed, only include it for months up to and including its closed month
+            if (loan.closed) {
+                const closedMonth = loan.closedOn ? loan.closedOn.substring(0,7) : null;
+                // If closedOn is missing or the target month is after the closed month, skip this loan
+                if (!closedMonth || monthKey >= closedMonth) return;
+            }
+
             const person = loan.person || 'Unknown';
             if (!groups[person]) groups[person] = { interestSum: 0, unpaidSum: 0, loans: [] };
 
@@ -123,6 +136,12 @@
             let interestVal = 0;
             if (heldStart <= monthEnd) {
                 interestVal = Math.round((monthlyInterest * (daysHeld / daysInMonth) + Number.EPSILON) * 100) / 100;
+            }
+
+            // If a payment was recorded for this loan/month, prefer the recorded amount (supports edits)
+            const payment = history.find(h => h.loanId === loan.id && h.month === monthKey && h.action === 'payment');
+            if (payment) {
+                interestVal = Number(payment.interestAmount || interestVal);
             }
 
             groups[person].interestSum += interestVal;
@@ -176,11 +195,6 @@
         }
     }
 
-    function showPrevMonthUnpaidBanner() {
-        // Convenience wrapper for showing unpaid banner for the immediately previous month
-        showPrevMonthUnpaidBannerForOffset(-1);
-    }
-
     function formatMonthLabel(monthKey) {
         const [y, m] = monthKey.split('-').map(Number);
         const d = new Date(y, m - 1, 1);
@@ -193,37 +207,13 @@
         renderTable(viewingOffset);
         const prevPanel = document.getElementById('prev-month-interest');
         const nextPanel = document.getElementById('next-month-interest');
-        const banner = document.getElementById('unpaid-interest-alert');
         if (prevPanel) prevPanel.classList.toggle('active', viewingOffset < 0);
         if (nextPanel) nextPanel.classList.toggle('active', viewingOffset > 0);
         renderMonthPanels();
-        // Show banner for previous months only
-        if (banner) {
-            if (viewingOffset < 0) {
-                // show specific unpaid details for the selected previous month
-                showPrevMonthUnpaidBannerForOffset(viewingOffset);
-            } else {
-                banner.style.display = 'none';
-            }
-        }
+        // Unpaid-interest alert removed (no banner to display).
     }
 
-    function showPrevMonthUnpaidBannerForOffset(offset) {
-        const monthKey = getMonthKeyForOffset(offset);
-        const groups = buildGroupsForMonth(offset);
-        const unpaidPeople = Object.keys(groups).filter(p => (groups[p].unpaidSum || 0) > 0);
-        const banner = document.getElementById('unpaid-interest-alert');
-        const msgEl = document.getElementById('unpaid-interest-message');
-        if (!banner || !msgEl) return;
-        if (unpaidPeople.length === 0) {
-            msgEl.textContent = `All interest payments were made for ${formatMonthLabel(monthKey)}.`;
-            banner.style.display = 'block';
-            return;
-        }
-        const parts = unpaidPeople.map(p => `${p}: ₹${formatCurrencyINRNoDecimals(groups[p].unpaidSum)}`);
-        msgEl.textContent = `Unpaid for ${formatMonthLabel(monthKey)} — ${parts.join('; ')}`;
-        banner.style.display = 'block';
-    }
+    // Previous-month unpaid banner removed as part of the unpaid-interest-alert UX change.
 
     let activePersonForModal = null;
     let isEditMode = false;
@@ -231,6 +221,42 @@
     let viewingOffset = -1;
     // store offset associated with modal when opened
     let activeModalMonthOffset = null;
+
+    // Table sorting state (default: sort by name asc)
+    let sortKey = 'name';
+    let sortDir = 1; // 1 = asc, -1 = desc
+
+    let _sortHandlersAttached = false;
+    function attachTableSortHandlers() {
+        if (_sortHandlersAttached) return;
+        const ths = Array.from(document.querySelectorAll('#current-month-interest-table thead th.sortable'));
+        if (!ths || ths.length === 0) return;
+        _sortHandlersAttached = true;
+        // Initialize header classes based on current sort state
+        ths.forEach(th => th.classList.remove('sort-asc', 'sort-desc'));
+        const active = ths.find(t => t.dataset.key === sortKey);
+        if (active) active.classList.add(sortDir === 1 ? 'sort-asc' : 'sort-desc');
+
+        ths.forEach(th => {
+            const key = th.dataset.key;
+            th.style.cursor = 'pointer';
+            th.addEventListener('click', (ev) => {
+                ev.preventDefault();
+                // If same column, toggle direction; otherwise set to ascending by default
+                if (sortKey === key) {
+                    sortDir = -sortDir;
+                } else {
+                    sortKey = key;
+                    sortDir = 1;
+                }
+                // Update classes
+                ths.forEach(t => t.classList.remove('sort-asc', 'sort-desc'));
+                const active2 = ths.find(t => t.dataset.key === sortKey);
+                if (active2) active2.classList.add(sortDir === 1 ? 'sort-asc' : 'sort-desc');
+                renderTable(viewingOffset);
+            }, { passive: false });
+        });
+    }
 
     function openModalForPerson(person, editMode = false, offset = viewingOffset) {
         activePersonForModal = person;
@@ -296,118 +322,19 @@
         }
     });
 
-    function renderUnpaidInterestAlert() {
-        // Instead of rendering the large inline alert section, show brief flash/toast notifications
-        const alertSection = document.getElementById('unpaid-interest-alert');
-        if (alertSection) alertSection.style.display = 'none';
-        // Check if loan alerts are enabled in settings
-        try {
-            const settingsRaw = localStorage.getItem('settings');
-            const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
-            if (settings.loan_alerts_enabled === false) return;
-        } catch (e) { console.warn('Could not read settings', e); }
-
-
-        const loansWithUnpaid = LoansStore.getLoansWithUnpaidInterest();
-        if (!loansWithUnpaid || loansWithUnpaid.length === 0) return;
-
-        // Build compact messages per person (limit to first 4 persons)
-        const persons = Array.from(new Set(loansWithUnpaid.map(l => l.person))).slice(0, 4);
-        ensureNotifyContainer();
-        persons.forEach(personName => {
-            const related = loansWithUnpaid.filter(l => l.person === personName);
-            const months = new Set();
-            const now = new Date();
-            const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            related.forEach(loan => {
-                // Only include unpaid months that are before the current month (we don't alert for the current month)
-                LoansStore.getUnpaidInterestMonths(loan.id).forEach(m => { if (m < currentMonth) months.add(m); });
-            });
-            const monthsArray = Array.from(months).sort().slice(0, 3);
-            const monthsText = monthsArray.map(m => {
-                const [year, month] = m.split('-');
-                const date = new Date(year, month - 1);
-                return date.toLocaleString('en-US', { month: 'short', year: 'numeric' });
-            }).join(', ');
-            if (monthsText) {
-                showNotify(`${personName} has unpaid interest for ${monthsText}.`, 'warning');
-            }
-        });
-    }
-
-    // Minimal notify helpers copied from savings index to keep UX consistent
-    function ensureNotifyContainer() {
-        let notifyContainer = document.getElementById('notify-container');
-        if (!notifyContainer) {
-            notifyContainer = document.createElement('div');
-            notifyContainer.id = 'notify-container';
-            notifyContainer.className = 'notify-container';
-            document.body.appendChild(notifyContainer);
-        }
-        return notifyContainer;
-    }
-
-    function showNotify(message, type) {
-        const notifyContainer = ensureNotifyContainer();
-        // Check if this exact message already exists (deduplicate)
-        const existing = Array.from(notifyContainer.children).find(n => {
-            const textContent = n.textContent || '';
-            // Extract message text (removing close button "×" symbol)
-            const msgOnly = textContent.replace(/\s*×\s*$/, '').trim();
-            const incomingText = message.replace(/<[^>]*>/g, ''); // strip HTML for comparison
-            return msgOnly === incomingText;
-        });
-        if (existing) {
-            // Message already displayed, reset its timeout by removing and re-adding
-            existing.remove();
-        }
-        const el = document.createElement('div');
-        el.className = 'notify';
-        el.innerHTML = `${message}<button type="button" class="notify-close" aria-label="Close">&times;</button>`;
-        const btn = el.querySelector('.notify-close');
-        btn.onclick = () => el.remove();
-        notifyContainer.appendChild(el);
-        setTimeout(() => { if (el.isConnected) el.remove(); }, 7000);
-    }
+    // Unpaid-interest toast alerts removed as per UX change; previous-month banner handling is disabled elsewhere.
 
     function renderTable(offset = viewingOffset) {
         const groups = buildGroupsForMonth(offset);
-        const persons = Object.keys(groups).sort();
+        const monthKey = getMonthKeyForOffset(offset);
+        const history = LoansStore.getInterestHistory() || [];
 
-        if (persons.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--color-muted);">No interest records for current month.</td></tr>';
-            return;
-        }
-
-        let totalPaidSum = 0;
-        let totalUnpaidSum = 0;
-        tableBody.innerHTML = persons.map((person, idx) => {
+        // Build array of person entries with metadata for sorting
+        const personsArr = Object.keys(groups).map(person => {
             const g = groups[person];
-            const monthKey = getMonthKeyForOffset(offset);
-            const history = LoansStore.getInterestHistory() || [];
             const allPaid = g.loans.every(l => history.some(h => h.loanId === l.id && h.month === monthKey && h.action === 'payment'));
-            const interest = formatCurrencyINRNoDecimals(g.interestSum);
-            if (allPaid) totalPaidSum += Number((g.interestSum || 0));
-            else totalUnpaidSum += Number((g.interestSum || 0));
-            // Render a compact, colored status chip and set row class for subtle highlighting
-            let statusHtml = '';
-            let rowClass = '';
-            if (allPaid) {
-                statusHtml = `<span class="status-chip paid"><span class="dot"></span> Paid</span>`;
-                rowClass = 'paid';
-            } else {
-                // classify unpaid as 'overdue' if viewing a previous month (offset < 0), else 'due'
-                const isOverdue = (offset < 0);
-                if (isOverdue) {
-                    statusHtml = `<span class="status-chip overdue"><span class="dot"></span> Overdue</span>`;
-                    rowClass = 'overdue';
-                } else {
-                    statusHtml = `<span class="status-chip due"><span class="dot"></span> Due</span>`;
-                    rowClass = 'due';
-                }
-            }
-
-            let paidOn = '';
+            // compute raw paidOn date (most recent ISO) if any
+            let paidOnRaw = '';
             if (allPaid) {
                 const dates = g.loans
                     .map(l => {
@@ -415,18 +342,84 @@
                         return payment ? payment.paidOn : null;
                     })
                     .filter(Boolean);
-                if (dates.length) {
-                    paidOn = dates.sort().reverse()[0];
-                    paidOn = formatDateLocal(paidOn);
+                if (dates.length) paidOnRaw = dates.sort().reverse()[0];
+            }
+
+            // statusKey: 'paid', 'overdue', 'due'
+            let statusKey = 'due';
+            if (allPaid) statusKey = 'paid';
+            else {
+                const currentMonthKey = getMonthKeyForOffset(-1);
+                if(monthKey == currentMonthKey || monthKey > currentMonthKey){
+                    statusKey = 'due';
+                } else{
+                     statusKey = 'overdue';
                 }
             }
 
-            const actionBtn = allPaid ? `<button class="secondary-btn" data-person="${encodeURIComponent(person)}" data-action="edit">Edit</button>` : `<button class="secondary-btn" data-person="${encodeURIComponent(person)}">Record Payment</button>`;
+            return {
+                person,
+                interestNum: Number(groups[person].interestSum || 0),
+                interestDisplay: formatCurrencyINRNoDecimals(groups[person].interestSum || 0),
+                unpaidSum: Number(groups[person].unpaidSum || 0),
+                loans: groups[person].loans,
+                allPaid,
+                statusKey,
+                paidOnRaw
+            };
+        });
+
+        // Apply sorting
+        if (sortKey) {
+            const statusRank = { 'overdue': 2, 'due': 1, 'paid': 0 };
+            personsArr.sort((a, b) => {
+                let cmp = 0;
+                if (sortKey === 'name') cmp = a.person.localeCompare(b.person);
+                else if (sortKey === 'interest') cmp = a.interestNum - b.interestNum;
+                else if (sortKey === 'status') cmp = (statusRank[a.statusKey] || 0) - (statusRank[b.statusKey] || 0);
+                else if (sortKey === 'paidOn') {
+                    const da = a.paidOnRaw ? new Date(a.paidOnRaw).getTime() : 0;
+                    const db = b.paidOnRaw ? new Date(b.paidOnRaw).getTime() : 0;
+                    cmp = da - db;
+                }
+                return cmp * sortDir;
+            });
+        } else {
+            personsArr.sort((a, b) => a.person.localeCompare(b.person));
+        }
+
+        if (personsArr.length === 0) {
+            tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--color-muted);">No interest records for selected month.</td></tr>';
+            return;
+        }
+
+        let totalPaidSum = 0;
+        let totalUnpaidSum = 0;
+
+        tableBody.innerHTML = personsArr.map((g, idx) => {
+            if (g.allPaid) totalPaidSum += g.interestNum; else totalUnpaidSum += g.interestNum;
+
+            let statusHtml = '';
+            let rowClass = '';
+            if (g.allPaid) {
+                statusHtml = `<span class="status-chip paid"><span class="dot"></span> Paid</span>`;
+                rowClass = 'paid';
+            } else if (g.statusKey === 'overdue') {
+                statusHtml = `<span class="status-chip overdue"><span class="dot"></span> Overdue</span>`;
+                rowClass = 'overdue';
+            } else {
+                statusHtml = `<span class="status-chip due"><span class="dot"></span> Due</span>`;
+                rowClass = 'due';
+            }
+
+            const paidOn = g.paidOnRaw ? formatDateLocal(g.paidOnRaw) : '';
+            const actionBtn = g.allPaid ? `<button class="secondary-btn" data-person="${encodeURIComponent(g.person)}" data-action="edit">Edit</button>` : `<button class="secondary-btn" data-person="${encodeURIComponent(g.person)}">Record Payment</button>`;
+
             return `
                 <tr class="${rowClass}">
                     <td style="text-align:center">${idx + 1}</td>
-                    <td style="text-align:center">${person}</td>
-                    <td style="text-align:center">${interest}</td>
+                    <td style="text-align:center">${g.person}</td>
+                    <td style="text-align:center">${g.interestDisplay}</td>
                     <td style="text-align:center">${statusHtml}</td>
                     <td style="text-align:center">${paidOn || '-'}</td>
                     <td style="text-align:center">${actionBtn}</td>
@@ -549,31 +542,21 @@
 
     function init() {
         formatMonthHeading(viewingOffset);
-        renderUnpaidInterestAlert();
         renderTable(viewingOffset);
         renderMonthPanels();
-        // Initialize active panel and banner according to viewingOffset
+        // Initialize active panel according to viewingOffset
         selectMonth(viewingOffset);
+        // Attach table sorting handlers (safe to call now)
+        attachTableSortHandlers();
         LoansStore.listenToStorageChanges(() => {
-            renderUnpaidInterestAlert();
             renderTable(viewingOffset);
             renderMonthPanels();
         });
         document.addEventListener('DOMContentLoaded', () => {
-            renderUnpaidInterestAlert();
             renderTable(viewingOffset);
             renderMonthPanels();
+            attachTableSortHandlers();
         });
-
-        // Allow clicking the banner or the close button to dismiss
-        const banner = document.getElementById('unpaid-interest-alert');
-        if (banner) {
-            banner.addEventListener('click', () => { banner.style.display = 'none'; });
-            const btn = document.getElementById('unpaid-alert-close');
-            if (btn) {
-                btn.addEventListener('click', (ev) => { ev.stopPropagation(); banner.style.display = 'none'; });
-            }
-        }
     }
 
     // Initialize
