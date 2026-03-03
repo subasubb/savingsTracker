@@ -32,7 +32,8 @@
         </a>
     </div>
 
-    <script src="scripts/sidebar-toggle.js"></script>
+    <script defer src="scripts/sidebar-toggle.js"></script>
+    <script defer src="scripts/notification-system.js"></script>
 
     <header class="site-header">
         <h1 id="app-title" style="cursor:pointer;">Savings Tracker</h1>
@@ -41,8 +42,13 @@
             <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
             <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
             <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
-            
         </nav>
+        <div style="position:relative;display:flex;align-items:center;">
+            <button id="notification-bell" class="notification-bell">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notification-badge" class="notification-badge" style="display:none;">0</span>
+            </button>
+        </div>
     </header>
 
     <main class="content">
@@ -79,10 +85,10 @@
         </section>
     </main>
 
-    <script src="scripts/utils.js"></script>
-    <script src="scripts/dataStore.js"></script>
-    <script src="scripts/interestFY.js"></script>
-    <script src="scripts/index.js"></script>
+    <script defer src="scripts/utils.js"></script>
+    <script defer src="scripts/dataStore.js"></script>
+    <script defer src="scripts/interestFY.js"></script>
+    <script defer src="scripts/index.js"></script>
     <script>
         (function(){
             const h1 = document.getElementById('app-title');

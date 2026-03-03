@@ -128,6 +128,14 @@ function showMaturityFlash() {
 showMaturityFlash();
 window.SavingsStore.listenToStorageChanges(showMaturityFlash);
 
+// Generate persistent notifications
+if (typeof NotificationSystem !== 'undefined') {
+  NotificationSystem.generateNotifications();
+  window.SavingsStore.listenToStorageChanges(() => {
+    NotificationSystem.generateNotifications();
+  });
+}
+
 function renderTable() {
     tableBody.innerHTML = "";
 

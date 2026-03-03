@@ -5,6 +5,56 @@
     const paymentInterestInput = document.getElementById('payment-interest');
     const modalSave = document.getElementById('modal-save');
     const modalCancel = document.getElementById('modal-cancel');
+    const modalUndo = document.getElementById('modal-undo');
+
+    // NOTE: Undo button is now enabled strictly based on paid status; stored lastPaymentData
+    // is kept only for possible backward compatibility.
+    let lastPaymentData = null;
+
+    // Custom confirmation dialog returns a promise so we can avoid built-in alert/confirm
+    function showConfirmation(message) {
+        return new Promise(resolve => {
+            const overlay = document.createElement('div');
+            overlay.className = 'confirm-overlay';
+            overlay.innerHTML = `
+                <div class="confirm-box">
+                    <p>${message}</p>
+                    <div class="confirm-actions">
+                        <button class="primary-btn" id="confirm-yes">Yes</button>
+                        <button class="secondary-btn" id="confirm-no">No</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(overlay);
+            overlay.querySelector('#confirm-yes').addEventListener('click', () => { resolve(true); overlay.remove(); });
+            overlay.querySelector('#confirm-no').addEventListener('click', () => { resolve(false); overlay.remove(); });
+        });
+    }
+
+    // persistence helpers (still defined but not needed for button visibility)
+    function loadUndoData() {
+        try {
+            const json = localStorage.getItem('loansLastPayment');
+            if (json) {
+                lastPaymentData = JSON.parse(json);
+            }
+        } catch (e) {
+            console.warn('Failed to load undo data', e);
+            lastPaymentData = null;
+        }
+    }
+    function saveUndoData() {
+        try {
+            if (lastPaymentData) {
+                localStorage.setItem('loansLastPayment', JSON.stringify(lastPaymentData));
+            } else {
+                localStorage.removeItem('loansLastPayment');
+            }
+        } catch (e) {
+            console.warn('Failed to save undo data', e);
+        }
+    }
+
+    loadUndoData();
 
     function formatCurrencyINR(value) {
         const num = parseFloat(value) || 0;
@@ -40,6 +90,21 @@
         const history = LoansStore.getInterestHistory() || [];
 
         const groups = {};
+        // helper: returns remaining principal for loan at the end of given monthEnd date
+        function getRemainingPrincipalAt(loan, monthEnd) {
+            const orig = Number(loan.amount || 0);
+            if (!orig) return 0;
+            try {
+                const closed = LoansStore.getClosedLoans() || [];
+                const reductions = closed
+                    .filter(c => c && c.loanId === loan.id && c.closedOn)
+                    .map(c => ({ amt: Number(c.closedAmount || 0), on: new Date(c.closedOn + 'T00:00:00') }))
+                    .filter(c => c.on <= monthEnd)
+                    .reduce((s, c) => s + (Number(c.amt) || 0), 0);
+                const rem = orig - reductions;
+                return rem > 0 ? rem : 0;
+            } catch (e) { return orig; }
+        }
         for (let i = 0; i < loans.length; i++) {
             const loan = loans[i];
             // Only include loans that originated in or before the previous month
@@ -66,7 +131,17 @@
                 // Compute prorated interest for the target month (previous month)
                 // loan.interest in storage is the annual interest amount (amount * percent / 100).
                 const amount = Number(loan.amount || 0);
-                const monthlyInterest = Number(loan.interest) || ((Number(loan.interestPercent) || 0) * amount / 100);
+                // compute remaining principal at month end to handle partial closures
+                const remainingPrincipal = getRemainingPrincipalAt(loan, monthEnd);
+                let monthlyInterest = 0;
+                if (Number(loan.interest)) {
+                    // loan.interest is stored as absolute monthly interest for the original principal
+                    // scale it proportionally to remaining principal
+                    monthlyInterest = Number(loan.interest) * (remainingPrincipal / (amount || 1));
+                } else {
+                    // compute from interest percent on remaining principal
+                    monthlyInterest = (Number(loan.interestPercent) || 0) * remainingPrincipal / 100;
+                }
                 // compute overlap days between loan.loanDate and the month window
                 const [y, m] = monthKey.split('-').map(Number);
                 const monthStart = new Date(y, m - 1, 1);
@@ -82,8 +157,8 @@
                     // Days held in this month: from max(loanStart, monthStart) to monthEnd (inclusive)
                     const heldStart = loanStart < monthStart ? monthStart : loanStart;
                     const daysHeld = Math.max(0, Math.ceil((monthEnd - heldStart) / (1000 * 60 * 60 * 24)) + 1);
-                    // prorate monthly interest
-                    interestVal = Math.round((monthlyInterest * (daysHeld / daysInMonth) + Number.EPSILON) * 100) / 100;
+                        // prorate monthly interest
+                        interestVal = Math.round((monthlyInterest * (daysHeld / daysInMonth) + Number.EPSILON) * 100) / 100;
                 }
             }
             groups[person].interestSum += interestVal;
@@ -129,7 +204,24 @@
 
             // Determine interest value for this month (prorated similar to prev logic)
             const amount = Number(loan.amount || 0);
-            const monthlyInterest = Number(loan.interest) || ((Number(loan.interestPercent) || 0) * amount / 100);
+            const remainingPrincipal = (function(){
+                try {
+                    const closed = LoansStore.getClosedLoans() || [];
+                    const reductions = closed
+                        .filter(c => c && c.loanId === loan.id && c.closedOn)
+                        .map(c => ({ amt: Number(c.closedAmount || 0), on: new Date(c.closedOn + 'T00:00:00') }))
+                        .filter(c => c.on <= monthEnd)
+                        .reduce((s, c) => s + (Number(c.amt) || 0), 0);
+                    const rem = amount - reductions;
+                    return rem > 0 ? rem : 0;
+                } catch (e) { return amount; }
+            })();
+            let monthlyInterest = 0;
+            if (Number(loan.interest)) {
+                monthlyInterest = Number(loan.interest) * (remainingPrincipal / (amount || 1));
+            } else {
+                monthlyInterest = (Number(loan.interestPercent) || 0) * remainingPrincipal / 100;
+            }
             const daysInMonth = monthEnd.getDate();
             const heldStart = loanStart < monthStart ? monthStart : loanStart;
             const daysHeld = Math.max(0, Math.ceil((monthEnd - heldStart) / (1000 * 60 * 60 * 24)) + 1);
@@ -278,7 +370,6 @@
                 const history = LoansStore.getInterestHistory() || [];
                 const dates = group.loans
                     .map(l => {
-
                         const payment = history.find(h => h.loanId === l.id && h.month === monthKey && h.action === 'payment');
                         return payment ? payment.paidOn : null;
                     })
@@ -296,6 +387,21 @@
             paymentDateInput.value = today;
             // Set interest to the sum of interest for this person for the month
             paymentInterestInput.value = group ? group.interestSum.toFixed(2) : '0.00';
+        }
+        // decide whether undo button should be visible: if the person has a paid status for this month
+        if (modalUndo) {
+            if (group && group.loans && group.loans.length > 0) {
+                const history = LoansStore.getInterestHistory() || [];
+                const allPaid = group.loans.every(l => history.some(h => h.loanId === l.id && h.month === monthKey && h.action === 'payment'));
+                if (allPaid) {
+                    modalUndo.style.display = 'inline-flex';
+                    modalUndo.disabled = false;
+                } else {
+                    modalUndo.style.display = 'none';
+                }
+            } else {
+                modalUndo.style.display = 'none';
+            }
         }
     }
 
@@ -432,6 +538,7 @@
             btn.addEventListener('click', (e) => {
                 const person = decodeURIComponent(btn.getAttribute('data-person'));
                 const action = btn.getAttribute('data-action');
+                
                 if (action === 'edit') {
                     openModalForPerson(person, true, offset); // true = edit mode
                 } else {
@@ -466,6 +573,41 @@
         closeModal();
     });
 
+    modalUndo.addEventListener('click', async function () {
+        // prepare undo by checking payment entries for the current person/month
+        const person = activePersonForModal;
+        const monthKey = getMonthKeyForOffset(activeModalMonthOffset != null ? activeModalMonthOffset : viewingOffset);
+        const history = LoansStore.getInterestHistory() || [];
+        const group = buildGroupsForMonth(activeModalMonthOffset != null ? activeModalMonthOffset : viewingOffset)[person];
+        const hasPayment = group && group.loans.some(l => history.some(h => h.loanId === l.id && h.month === monthKey && h.action === 'payment'));
+        if (!hasPayment) {
+            await showConfirmation('There is no recorded payment to undo.');
+            return;
+        }
+
+        const ok = await showConfirmation('Undo the last recorded payment?');
+        if (!ok) return;
+        try {
+            // remove all payment entries for this person's loans in this month
+            const newHist = history.filter(h => {
+                if (h.month !== monthKey || h.action !== 'payment') return true;
+                return !group.loans.some(l => l.id === h.loanId);
+            });
+            localStorage.setItem('interest_history', JSON.stringify(newHist));
+            if (typeof LoansStore.computeAndStoreCurrentMonthInterest === 'function') {
+                LoansStore.computeAndStoreCurrentMonthInterest();
+            }
+            try { window.dispatchEvent(new CustomEvent('loans:history-updated', { detail: { person: person, month: monthKey, action: 'undo' } })); } catch (e) {}
+            lastPaymentData = null;
+            saveUndoData();
+            renderTable(viewingOffset);
+            closeModal();
+        } catch (e) {
+            console.error('Undo failed', e);
+            await showConfirmation('Could not undo payment');
+        }
+    });
+
     modalSave.addEventListener('click', function () {
         if (!activePersonForModal) return closeModal();
         const paidOn = paymentDateInput.value || new Date().toISOString().split('T')[0];
@@ -478,6 +620,9 @@
 
         // Record for the selected month
         const monthKey = getMonthKeyForOffset(activeModalMonthOffset != null ? activeModalMonthOffset : viewingOffset);
+
+        // Save current history state for undo before making changes
+        const historyBefore = JSON.parse(JSON.stringify(LoansStore.getInterestHistory() || []));
 
         // Compute original per-loan interest values for proportional allocation
         const history = LoansStore.getInterestHistory() || [];
@@ -514,6 +659,17 @@
                 LoansStore.recordMonthlyInterestPayment(it.loan.id, monthKey, share, paidOn);
             }
         });
+
+        // Store undo data (only for new payments, not edits)
+        if (!isEditMode) {
+            lastPaymentData = {
+                person: activePersonForModal,
+                monthKey: monthKey,
+                historyBefore: historyBefore,
+                loans: group.loans
+            };
+            saveUndoData();
+        }
 
         // re-render
         // If we updated history directly (edit mode), recompute caches and notify listeners

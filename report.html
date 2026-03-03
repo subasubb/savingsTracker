@@ -103,6 +103,12 @@
 
     <header class="site-header">
         <h1 id="app-title" style="cursor:pointer;">Savings Tracker</h1>
+        <div style="position:relative;display:flex;align-items:center;">
+            <button id="notification-bell" class="notification-bell">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notification-badge" class="notification-badge" style="display:none;">0</span>
+            </button>
+        </div>
     </header>
 
     <main class="content">
@@ -180,14 +186,15 @@
         </section>
     </main>
 
-    <script src="scripts/sidebar-toggle.js"></script>
-    <script src="scripts/utils.js"></script>
-    <script src="scripts/dataStore.js"></script>
-    <script src="scripts/loansStore.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.1/dist/jspdf.plugin.autotable.min.js" crossorigin="anonymous"></script>
-    <script src="scripts/report.js"></script>
+    <script defer src="scripts/sidebar-toggle.js"></script>
+    <script defer src="scripts/notification-system.js"></script>
+    <script defer src="scripts/utils.js"></script>
+    <script defer src="scripts/dataStore.js"></script>
+    <script defer src="scripts/loansStore.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.1/dist/jspdf.plugin.autotable.min.js" crossorigin="anonymous"></script>
+    <script defer src="scripts/report.js"></script>
 
     <script>
     (function(){

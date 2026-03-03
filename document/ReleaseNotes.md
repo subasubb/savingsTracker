@@ -1,5 +1,24 @@
 # Release Notes
 
+## *v2.5.7*
+- Fixed: Loan interest calculation now accounts for partial closures; interest for subsequent months is calculated on remaining principal, not full loan amount.
+- Fixed: History retention field now always editable, independent of alert master switch.
+- Improved: Page load performance with deferred script loading and idle-time notification generation.
+- Optimized: All scripts now use `defer` attribute to prevent blocking HTML parsing; non-critical work scheduled with `requestIdleCallback`.
+
+## *v2.5.6*
+- Added: Persistent notification system with bell icon and badge across all pages.
+- Improved: Settings screen UI with simplified alert controls; removed redundant toggle switches.
+- Added: Notification history with separate unread/read sections; users can mark all as read or clear history.
+- Added: Configurable notification history retention (days setting controls cleanup and ignore-list expiry).
+- Fixed: Payment undo only available for paid records; properly restores loan state and clears undo history.
+
+## *v2.5.5*
+- Added: Undo button for payment records (visible in action column when status is Paid).
+- Improved: Global CSS with smooth transitions, card elevation, and hover effects across all pages.
+- Added: Modern styling enhancements: font smoothing, subtle shadows, lift-on-hover for cards, polished link interactions.
+- Improved: Custom confirmation dialog for undo operations; undo data persisted across page navigation.
+
 ## *v2.5.4*
 - Fixed: Column sorting for the Loans Home table now matches the `Loan Summary` table behavior (click headers to sort; arrows indicate direction).
 - Improved: overall Loans Home UI (cleaner headers, sticky table head, polished status chips and modal).

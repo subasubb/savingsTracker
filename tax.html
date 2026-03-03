@@ -39,6 +39,12 @@
             <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
             <a href="tax.html" aria-current="page"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>     
         </nav>
+        <div style="position:relative;display:flex;align-items:center;">
+            <button id="notification-bell" class="notification-bell">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notification-badge" class="notification-badge" style="display:none;">0</span>
+            </button>
+        </div>
     </header>
     <main class="content">
         <section class="form-section" aria-labelledby="tax-calc-heading">
@@ -109,11 +115,12 @@
         </section>
     </main>
 
-    <script src="scripts/sidebar-toggle.js"></script>
-    <script src="scripts/utils.js"></script>
-    <script src="scripts/dataStore.js"></script>
-    <script src="scripts/interestFY.js"></script>
-    <script src="scripts/tax.js"></script>
+    <script defer src="scripts/sidebar-toggle.js"></script>
+    <script defer src="scripts/notification-system.js"></script>
+    <script defer src="scripts/utils.js"></script>
+    <script defer src="scripts/dataStore.js"></script>
+    <script defer src="scripts/interestFY.js"></script>
+    <script defer src="scripts/tax.js"></script>
 
     <script>
     (function(){

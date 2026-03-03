@@ -224,6 +224,12 @@
     </div>
     <header class="site-header">
         <h1 id="app-title" style="cursor:pointer;">Data Sync & Export/Import</h1>
+        <div style="position:relative;display:flex;align-items:center;">
+            <button id="notification-bell" class="notification-bell">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notification-badge" class="notification-badge" style="display:none;">0</span>
+            </button>
+        </div>
     </header>
     <main class="content">
         <div class="sync-portal-container">
@@ -321,13 +327,14 @@
     </div>
 
     <div id="import-feedback" class="toast hidden" aria-hidden="true"></div>
-    <script src="scripts/sidebar-toggle.js"></script>
-    <script src="scripts/utils.js"></script>
-    <script src="scripts/dataStore.js"></script>
-    <script src="scripts/loansStore.js"></script>
-    <script src="scripts/supabase-config.js"></script>
-    <script src="scripts/database-queries.js"></script>
-    <script src="scripts/supabase-sync.js"></script>
-    <script src="scripts/sync-portal.js"></script>
+    <script defer src="scripts/sidebar-toggle.js"></script>
+    <script defer src="scripts/notification-system.js"></script>
+    <script defer src="scripts/utils.js"></script>
+    <script defer src="scripts/dataStore.js"></script>
+    <script defer src="scripts/loansStore.js"></script>
+    <script defer src="scripts/supabase-config.js"></script>
+    <script defer src="scripts/database-queries.js"></script>
+    <script defer src="scripts/supabase-sync.js"></script>
+    <script defer src="scripts/sync-portal.js"></script>
 </body>
 </html>

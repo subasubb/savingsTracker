@@ -130,7 +130,7 @@ function loadAppSettings() {
     // Fallback to legacy individual keys and migrate into settings object
     const legacy = {
         maturity_alert_days: localStorage.getItem('maturity_alert_days'),
-        overdue_alert_days: localStorage.getItem('overdue_alert_days'),
+        history_retention_days: localStorage.getItem('overdue_alert_days'),
         interest_alert_days: localStorage.getItem('interest_alert_days'),
         alert_toast_s: localStorage.getItem('alert_toast_s'),
         alert_max: localStorage.getItem('alert_max'),
@@ -143,7 +143,7 @@ function loadAppSettings() {
     };
     const settings = {};
     if (legacy.maturity_alert_days) settings.maturity_alert_days = Number(legacy.maturity_alert_days);
-    if (legacy.overdue_alert_days) settings.overdue_alert_days = Number(legacy.overdue_alert_days);
+    if (legacy.history_retention_days) settings.history_retention_days = Number(legacy.history_retention_days);
     if (legacy.interest_alert_days) settings.interest_alert_days = Number(legacy.interest_alert_days);
     if (legacy.alert_toast_s) settings.alert_toast_s = Number(legacy.alert_toast_s);
     if (legacy.alert_max) settings.alert_max = Number(legacy.alert_max);

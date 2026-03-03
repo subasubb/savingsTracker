@@ -40,6 +40,12 @@
             <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
             
         </nav>
+        <div style="position:relative;display:flex;align-items:center;">
+            <button id="notification-bell" class="notification-bell">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notification-badge" class="notification-badge" style="display:none;">0</span>
+            </button>
+        </div>
     </header>
     <main class="content">
         <h2 style="margin-bottom: 0.9em; margin-top: 0.25em;"><i class="fa-solid fa-users"></i> Family Savings Summary</h2>
@@ -51,6 +57,7 @@
     </main>
 
     <script src="scripts/sidebar-toggle.js"></script>
+    <script src="scripts/notification-system.js"></script>
     <script src="scripts/utils.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/interestFY.js"></script>
