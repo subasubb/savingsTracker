@@ -90,7 +90,14 @@ CREATE INDEX IF NOT EXISTS idx_loan_table_data_updated ON loan_table_data("updat
 -- CREATE POLICY "Allow device loan sync" ON loan_table_data_sync 
 --   FOR ALL USING (true) WITH CHECK (true);
 
--- ===== USAGE NOTES =====
+-- ===== NEW: PAGE VISITS TABLE =====
+CREATE TABLE IF NOT EXISTS page_visits (
+  page_name text PRIMARY KEY,
+  visit_count integer DEFAULT 0,
+  last_visit timestamptz DEFAULT now(),
+  "createdAt" timestamptz DEFAULT now(),
+  "updatedAt" timestamptz DEFAULT now()
+);
 -- 1. On "Sync to Cloud": DELETE all records in po_investment and loan_table_data, then INSERT fresh rows from local storage
 -- 2. On "Sync from Cloud": SELECT all rows from po_investment and loan_table_data, merge with localStorage
 -- 3. Update sync_metadata with lastSyncToDb and lastSyncFromDb after each sync

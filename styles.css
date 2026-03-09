@@ -9,6 +9,111 @@
   border-bottom: 1.5px solid var(--color-border);
   border-radius: 8px;
 }
+
+/* History List Table Styles */
+#history-list table {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #fefefe 0%, #f8fafc 100%);
+  border-radius: 0.8rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+#history-list th,
+#history-list td {
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  font-size: 0.9rem;
+}
+
+#history-list th {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  color: var(--color-secondary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid rgba(37, 99, 235, 0.2);
+}
+
+#history-list tbody tr:nth-child(even) {
+  background: rgba(37, 99, 235, 0.02);
+}
+
+#history-list tbody tr:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+#history-list tbody tr:hover {
+  background: rgba(37, 99, 235, 0.06);
+  transition: background-color 0.2s ease;
+}
+
+#history-list tfoot {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  border-top: 2px solid rgba(14, 165, 233, 0.3);
+}
+
+#history-list tfoot th,
+#history-list tfoot td {
+  font-weight: 600;
+  color: var(--color-primary);
+  border-bottom: none;
+  background: transparent;
+}
+
+#history-list tfoot th {
+  text-align: right;
+  padding-right: 1rem;
+}
+
+/* Mobile responsiveness for history table */
+@media (max-width: 768px) {
+  #history-list table {
+    max-width: 100%;
+    font-size: 0.85rem;
+  }
+  
+  #history-list th,
+  #history-list td {
+    padding: 0.6rem 0.4rem;
+  }
+}
+
+/* Layout for settings page visit statistics */
+.settings-layout {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.visit-counts-section {
+  max-width: 400px;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+}
+
+/* highlight total visits */
+.visit-summary p {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 700px) {
+  .settings-layout {
+    flex-direction: column;
+  }
+  .visit-counts-section {
+    margin-top: 2rem;
+    max-width: none;
+  }
+}
 :root {
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.5;
@@ -18,7 +123,7 @@
     --color-secondary: #0f172a;
     --color-muted: #64748b;
     --color-border: #d4dbe5;
-    --color-bg: #f8fafc;
+    --color-bg: #e5e7eb; /* slightly darker light-grey background for reduced glare */
     --color-surface: #ffffff;
 
     /* Semantic & accent colors */
@@ -1582,6 +1687,8 @@ input:disabled {
 .status-chip.paid { background: linear-gradient(135deg, #10b981, #059669); }
 .status-chip.due { background: linear-gradient(135deg, #f59e0b, #f97316); }
 .status-chip.overdue { background: linear-gradient(135deg, #ef4444, #f43f5e); }
+.status-chip.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+.status-chip.inactive { background: linear-gradient(135deg, #6b7280, #4b5563); }
 
 
 /* style for the toggle placed inside the sidebar */

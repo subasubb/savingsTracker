@@ -41,77 +41,101 @@
         </div>
     </header>
     <main class="content">
-        <section class="form-section" aria-labelledby="settings-heading" style="max-width: 560px;">
-            <h2 id="settings-heading"><i class="fa-solid fa-sliders"></i> App Settings</h2>
-            <form id="settings-form">
-                <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
-                    <!-- Modern Enable Alerts Switch at the top -->
-                    <label class="switch-label" style="grid-column: 1 / span 2;">
-                        <span>Enable alerts</span>
-                        <input type="checkbox" id="setting-alert-enabled-switch" />
-                    </label>
+        <div class="settings-layout">
+            <section class="form-section" aria-labelledby="settings-heading" style="max-width: 560px; flex: 1;">
+                <h2 id="settings-heading"><i class="fa-solid fa-sliders"></i> App Settings</h2>
+                <form id="settings-form">
+                    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                        <!-- Modern Enable Alerts Switch at the top -->
+                        <label class="switch-label" style="grid-column: 1 / span 2;">
+                            <span>Enable alerts</span>
+                            <input type="checkbox" id="setting-alert-enabled-switch" />
+                        </label>
 
-                    <label>
-                        <span>Maturity alert window (days)</span>
-                        <input type="number" id="setting-maturity-days" min="0" step="1" placeholder="30">
-                    </label>
-                    <label>
-                        <span>Notification history retention (days)</span>
-                        <input type="number" id="setting-history-days" min="0" step="1" placeholder="30">
-                    </label>
-                    <label>
-                        <span>Interest alert window (days)</span>
-                        <input type="number" id="setting-interest-days" min="0" step="1" placeholder="30">
-                    </label>
-                    <label>
-                        <span>Toast duration (seconds)</span>
-                        <input type="number" id="setting-toast-s" min="2" step="1" placeholder="8">
-                    </label>
-                    <label>
-                        <span>Max notifications</span>
-                        <input type="number" id="setting-alert-max" min="1" step="1" placeholder="6">
-                    </label>
-                    <label>
-                        <span>Treat SCSS as quarterly</span>
-                        <select id="setting-scss-quarterly">
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
-                    </label>
-                    <label>
-                        <span>Investment chart type</span>
-                        <select id="setting-chart-type-invest">
-                            <option value="bar">Bar</option>
-                            <option value="line">Line</option>
-                            <option value="doughnut">Doughnut</option>
-                            <option value="pie">Pie</option>
-                        </select>
-                    </label>
-                    <label>
-                        <span>Interest chart type</span>
-                        <select id="setting-chart-type-interest">
-                            <option value="bar">Bar</option>
-                            <option value="line">Line</option>
-                            <option value="doughnut">Doughnut</option>
-                            <option value="pie">Pie</option>
-                        </select>
-                    </label>
-                    <label>
-                        <span>Primary chart color <span class="color-preview" id="chart-preview-1"></span></span>
-                        <input type="color" id="setting-chart-color-1" value="#2563eb">
-                    </label>
-                    <label>
-                        <span>Secondary chart color <span class="color-preview" id="chart-preview-2"></span></span>
-                        <input type="color" id="setting-chart-color-2" value="#22c55e">
-                    </label>
+                        <label>
+                            <span>Maturity alert window (days)</span>
+                            <input type="number" id="setting-maturity-days" min="0" step="1" placeholder="30">
+                        </label>
+                        <label>
+                            <span>Notification history retention (days)</span>
+                            <input type="number" id="setting-history-days" min="0" step="1" placeholder="30">
+                        </label>
+                        <label>
+                            <span>Interest alert window (days)</span>
+                            <input type="number" id="setting-interest-days" min="0" step="1" placeholder="30">
+                        </label>
+                        <label>
+                            <span>Toast duration (seconds)</span>
+                            <input type="number" id="setting-toast-s" min="2" step="1" placeholder="8">
+                        </label>
+                        <label>
+                            <span>Max notifications</span>
+                            <input type="number" id="setting-alert-max" min="1" step="1" placeholder="6">
+                        </label>
+                        <label>
+                            <span>Treat SCSS as quarterly</span>
+                            <select id="setting-scss-quarterly">
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Investment chart type</span>
+                            <select id="setting-chart-type-invest">
+                                <option value="bar">Bar</option>
+                                <option value="line">Line</option>
+                                <option value="doughnut">Doughnut</option>
+                                <option value="pie">Pie</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Interest chart type</span>
+                            <select id="setting-chart-type-interest">
+                                <option value="bar">Bar</option>
+                                <option value="line">Line</option>
+                                <option value="doughnut">Doughnut</option>
+                                <option value="pie">Pie</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>Primary chart color <span class="color-preview" id="chart-preview-1"></span></span>
+                            <input type="color" id="setting-chart-color-1" value="#2563eb">
+                        </label>
+                        <label>
+                            <span>Secondary chart color <span class="color-preview" id="chart-preview-2"></span></span>
+                            <input type="color" id="setting-chart-color-2" value="#22c55e">
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                        <button type="button" id="settings-reset" class="secondary-btn"><i class="fa-solid fa-rotate"></i> Reset Defaults</button>
+                    </div>
+                </form>
+                <p class="form-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="visit-counts-section" style="max-width: 560px; flex: 1;">
+                <h2><i class="fa-solid fa-eye"></i> Page Visit Statistics</h2>
+                <div class="visit-summary">
+                    <p>Total Visits: <span id="total-visits">0</span></p>
+                    <button id="show-details-btn" class="secondary-btn" style="margin-top: 0.5rem;"><i class="fa-solid fa-chevron-down"></i> Show Details</button>
                 </div>
-                <div class="form-actions">
-                    <button type="submit" class="primary-btn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
-                    <button type="button" id="settings-reset" class="secondary-btn"><i class="fa-solid fa-rotate"></i> Reset Defaults</button>
+                <div id="visit-details" style="display: none; margin-top: 1rem;">
+                    <table id="visit-table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background-color: #f5f5f5;">
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Page</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Visits</th>
+                                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Last Visit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="visit-table-body">
+                            <!-- Rows will be added here -->
+                        </tbody>
+                    </table>
                 </div>
-            </form>
-            <p class="form-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
-        </section>
+            </section>
+        </div>
     </main>
 
     <script defer src="scripts/sidebar-toggle.js"></script>
@@ -258,6 +282,106 @@
         // Ensure fields reflect current switch states
         updateFieldsState();
     })();
+
+    // Page Visit Statistics
+    (function() {
+        const totalVisitsEl = document.getElementById('total-visits');
+        const showDetailsBtn = document.getElementById('show-details-btn');
+        const visitDetailsEl = document.getElementById('visit-details');
+        const visitTableBody = document.getElementById('visit-table-body');
+
+        // Map page filenames to user-friendly names
+        const pageNameMap = {
+            'index.html': 'Home',
+            'home.html': 'Home',
+            'settings.html': 'Settings',
+            'loans-home.html': 'Private Loans',
+            'loans-summary.html': 'Loans Summary',
+            'loans-manage.html': 'Manage Loans',
+            'loans-person.html': 'Loan Persons',
+            'loans-settings.html': 'Loans Settings',
+            'loans-export.html': 'Export Loans',
+            'loans-sync.html': 'Sync Loans',
+            'loans.html': 'Loans',
+            'manage.html': 'Manage Investments',
+            'person.html': 'Persons',
+            'details.html': 'Investment Details',
+            'tax.html': 'Tax Calculator',
+            'report.html': 'Report',
+            'stats.html': 'Statistics',
+            'graph.html': 'Graphs',
+            'fy.html': 'Financial Year',
+            'export.html': 'Export',
+            'sync-portal.html': 'Sync Portal'
+        };
+
+        function formatLastVisit(isoString) {
+            if (!isoString) return 'Never';
+            try {
+                return new Date(isoString).toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+            } catch (e) {
+                return 'Invalid Date';
+            }
+        }
+
+        async function loadVisitStats() {
+            try {
+                const visits = await window.pageTracker.getVisits();
+                const total = await window.pageTracker.getTotalVisits();
+                totalVisitsEl.textContent = total;
+
+                // Clear existing rows
+                visitTableBody.innerHTML = '';
+
+                // Sort pages by visit count descending
+                const sortedPages = Object.keys(visits).sort((a, b) => visits[b].count - visits[a].count);
+
+                sortedPages.forEach(page => {
+                    const data = visits[page];
+                    const row = document.createElement('tr');
+                    const friendlyName = pageNameMap[page] || page;
+                    const displayName = `${friendlyName} (${page})`;
+                    const lastVisit = formatLastVisit(data.lastVisit);
+
+                    row.innerHTML = `
+                        <td style="border: 1px solid #ddd; padding: 8px;">${displayName}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${data.count}</td>
+                        <td style="border: 1px solid #ddd; padding: 8px;">${lastVisit}</td>
+                    `;
+                    visitTableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.warn('Failed to load visit stats:', error);
+                totalVisitsEl.textContent = 'Error';
+            }
+        }
+
+        showDetailsBtn.addEventListener('click', function() {
+            const isVisible = visitDetailsEl.style.display !== 'none';
+            visitDetailsEl.style.display = isVisible ? 'none' : 'block';
+            showDetailsBtn.innerHTML = isVisible ? '<i class="fa-solid fa-chevron-down"></i> Show Details' : '<i class="fa-solid fa-chevron-up"></i> Hide Details';
+        });
+
+        // Load stats on page load
+        function tryLoadStats() {
+            if (window.pageTracker && window.SupabaseClient) {
+                loadVisitStats();
+            } else {
+                setTimeout(tryLoadStats, 100);
+            }
+        }
+        tryLoadStats();
+    })();
+
     (function(){
         const h1 = document.getElementById('app-title');
         if (h1) {
@@ -273,5 +397,9 @@
     </script>
 
     <script defer src="scripts/utils.js"></script>
+    <script defer src="scripts/supabase-config.js"></script>
+    <script defer src="scripts/supabase-config.js"></script>`n    <script defer src="scripts/pageTracker.js"></script>
 </body>
 </html>
+
+

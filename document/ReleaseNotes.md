@@ -1,5 +1,16 @@
 # Release Notes
 
+## *v2.5.9*
+- Added: Responsive layout for settings page with side-by-side visit statistics panel.
+- Improved: Statistics panel styled with card background, border, and highlighted total count; collapsible details remain intact.
+- Added: Media query ensures settings form and stats stack vertically on narrow viewports for better mobile usability.
+- Fixed: Removed duplicate script tags and ensured Supabase config is loaded before page tracker.
+- Changed: Base background color (`--color-bg`) updated to a slightly darker light-grey for gentler contrast.
+
+## *v2.5.8*
+- Added: Status column in the loan summary page and sort the active loans first.
+- Alignment change and position change of tabs and bug fixes
+
 ## *v2.5.7*
 - Fixed: Loan interest calculation now accounts for partial closures; interest for subsequent months is calculated on remaining principal, not full loan amount.
 - Fixed: History retention field now always editable, independent of alert master switch.
