@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings • Savings Tracker</title>
+    <title>Settings • FinTracker</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 </head>
@@ -25,6 +25,10 @@
             <i class="fa-solid fa-chart-bar"></i>
             <span class="sidebar-label">Report</span>
         </a>
+        <a href="stats.html" class="sidebar-link" data-tooltip="Statistics">
+            <i class="fa-solid fa-chart-line"></i>
+            <span class="sidebar-label">Statistics</span>
+        </a>
         <a href="settings.html" class="sidebar-link active" data-tooltip="Settings">
             <i class="fa-solid fa-gear"></i>
             <span class="sidebar-label">Settings</span>
@@ -32,7 +36,7 @@
     </div>
 
     <header class="site-header">
-        <h1 id="app-title" style="cursor:pointer;">Savings Tracker</h1>
+        <h1 id="app-title" style="cursor:pointer;"><i class="fa-solid fa-chart-line"></i> FinTracker</h1>
         <div style="position:relative;display:flex;align-items:center;">
             <button id="notification-bell" class="notification-bell">
                 <i class="fa-solid fa-bell"></i>
@@ -113,32 +117,9 @@
                 </form>
                 <p class="form-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
             </section>
-
-            <section class="visit-counts-section" style="max-width: 560px; flex: 1;">
-                <h2><i class="fa-solid fa-eye"></i> Page Visit Statistics</h2>
-                <div class="visit-summary">
-                    <p>Total Visits: <span id="total-visits">0</span></p>
-                    <button id="show-details-btn" class="secondary-btn" style="margin-top: 0.5rem;"><i class="fa-solid fa-chevron-down"></i> Show Details</button>
-                </div>
-                <div id="visit-details" style="display: none; margin-top: 1rem;">
-                    <table id="visit-table" style="width: 100%; border-collapse: collapse;">
-                        <thead>
-                            <tr style="background-color: #f5f5f5;">
-                                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Page</th>
-                                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Visits</th>
-                                <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Last Visit</th>
-                            </tr>
-                        </thead>
-                        <tbody id="visit-table-body">
-                            <!-- Rows will be added here -->
-                        </tbody>
-                    </table>
-                </div>
-            </section>
         </div>
     </main>
 
-    <script defer src="scripts/sidebar-toggle.js"></script>
     <script defer src="scripts/notification-system.js"></script>
     <script>
     (function(){
@@ -283,105 +264,6 @@
         updateFieldsState();
     })();
 
-    // Page Visit Statistics
-    (function() {
-        const totalVisitsEl = document.getElementById('total-visits');
-        const showDetailsBtn = document.getElementById('show-details-btn');
-        const visitDetailsEl = document.getElementById('visit-details');
-        const visitTableBody = document.getElementById('visit-table-body');
-
-        // Map page filenames to user-friendly names
-        const pageNameMap = {
-            'index.html': 'Home',
-            'home.html': 'Home',
-            'settings.html': 'Settings',
-            'loans-home.html': 'Private Loans',
-            'loans-summary.html': 'Loans Summary',
-            'loans-manage.html': 'Manage Loans',
-            'loans-person.html': 'Loan Persons',
-            'loans-settings.html': 'Loans Settings',
-            'loans-export.html': 'Export Loans',
-            'loans-sync.html': 'Sync Loans',
-            'loans.html': 'Loans',
-            'manage.html': 'Manage Investments',
-            'person.html': 'Persons',
-            'details.html': 'Investment Details',
-            'tax.html': 'Tax Calculator',
-            'report.html': 'Report',
-            'stats.html': 'Statistics',
-            'graph.html': 'Graphs',
-            'fy.html': 'Financial Year',
-            'export.html': 'Export',
-            'sync-portal.html': 'Sync Portal'
-        };
-
-        function formatLastVisit(isoString) {
-            if (!isoString) return 'Never';
-            try {
-                return new Date(isoString).toLocaleString('en-IN', {
-                    timeZone: 'Asia/Kolkata',
-                    year: 'numeric',
-                    month: '2-digit',
-                    day: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                    hour12: true
-                });
-            } catch (e) {
-                return 'Invalid Date';
-            }
-        }
-
-        async function loadVisitStats() {
-            try {
-                const visits = await window.pageTracker.getVisits();
-                const total = await window.pageTracker.getTotalVisits();
-                totalVisitsEl.textContent = total;
-
-                // Clear existing rows
-                visitTableBody.innerHTML = '';
-
-                // Sort pages by visit count descending
-                const sortedPages = Object.keys(visits).sort((a, b) => visits[b].count - visits[a].count);
-
-                sortedPages.forEach(page => {
-                    const data = visits[page];
-                    const row = document.createElement('tr');
-                    const friendlyName = pageNameMap[page] || page;
-                    const displayName = `${friendlyName} (${page})`;
-                    const lastVisit = formatLastVisit(data.lastVisit);
-
-                    row.innerHTML = `
-                        <td style="border: 1px solid #ddd; padding: 8px;">${displayName}</td>
-                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${data.count}</td>
-                        <td style="border: 1px solid #ddd; padding: 8px;">${lastVisit}</td>
-                    `;
-                    visitTableBody.appendChild(row);
-                });
-            } catch (error) {
-                console.warn('Failed to load visit stats:', error);
-                totalVisitsEl.textContent = 'Error';
-            }
-        }
-
-        showDetailsBtn.addEventListener('click', function() {
-            const isVisible = visitDetailsEl.style.display !== 'none';
-            visitDetailsEl.style.display = isVisible ? 'none' : 'block';
-            showDetailsBtn.innerHTML = isVisible ? '<i class="fa-solid fa-chevron-down"></i> Show Details' : '<i class="fa-solid fa-chevron-up"></i> Hide Details';
-        });
-
-        // Load stats on page load
-        function tryLoadStats() {
-            if (window.pageTracker && window.SupabaseClient) {
-                loadVisitStats();
-            } else {
-                setTimeout(tryLoadStats, 100);
-            }
-        }
-        tryLoadStats();
-    })();
-
     (function(){
         const h1 = document.getElementById('app-title');
         if (h1) {
@@ -398,8 +280,9 @@
 
     <script defer src="scripts/utils.js"></script>
     <script defer src="scripts/supabase-config.js"></script>
-    <script defer src="scripts/supabase-config.js"></script>`n    <script defer src="scripts/pageTracker.js"></script>
+    <script defer src="scripts/pageTracker.js"></script>
 </body>
 </html>
+
 
 

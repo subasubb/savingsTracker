@@ -1,5 +1,9 @@
 # Release Notes
 
+## *v2.5.10* 
+- Added: New page to track the page visit count
+- Improved: Page load performance with deferred script loading for non-critical resources
+
 ## *v2.5.9*
 - Added: Responsive layout for settings page with side-by-side visit statistics panel.
 - Improved: Statistics panel styled with card background, border, and highlighted total count; collapsible details remain intact.
