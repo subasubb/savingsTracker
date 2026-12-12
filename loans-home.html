@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loans • FinTracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body class="with-sidebar loans-root">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html" class="sidebar-link" data-tooltip="PO Investment">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span class="sidebar-label">PO Investment</span>
+        </a>
+        <a href="loans-home.html" class="sidebar-link active" data-tooltip="Private Loans">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span class="sidebar-label">Private Loans</span>
+        </a>
+        <a href="sync-portal.html" class="sidebar-link" data-tooltip="Sync">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="sidebar-label">Sync</span>
+        </a>
+        <a href="report.html" class="sidebar-link" data-tooltip="Report">
+            <i class="fa-solid fa-chart-bar"></i>
+            <span class="sidebar-label">Report</span>
+        </a>
+        <a href="stats.html" class="sidebar-link" data-tooltip="Statistics">
+            <i class="fa-solid fa-chart-line"></i>
+            <span class="sidebar-label">Statistics</span>
+        </a>
+        <a href="settings.html" class="sidebar-link" data-tooltip="Settings">
+            <i class="fa-solid fa-gear"></i>
+            <span class="sidebar-label">Settings</span>
+        </a>
+    </div>
+
+    <header class="site-header">
+        <h1 id="app-title" style="cursor:pointer;"><i class="fa-solid fa-chart-line"></i> FinTracker</h1>
+        <nav class="site-nav">
+            <a href="loans-home.html" aria-current="page"><span class="svg-current" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 3l9 8h-3v8h-5v-6H11v6H6v-8H3z"></path></svg></span> Home</a>
+            <a href="loans-summary.html"><i class="fa-solid fa-list-check"></i> Loan Summary</a>
+            <a href="loans-manage.html"><i class="fa-solid fa-money-bill"></i> Manage Loans</a>
+
+        </nav>
+        <div style="position:relative;display:flex;align-items:center;">
+            <button id="notification-bell" class="notification-bell">
+                <i class="fa-solid fa-bell"></i>
+                <span id="notification-badge" class="notification-badge" style="display:none;">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="content">
+
+
+        <section class="table-section" aria-labelledby="current-month-interest-heading" style="margin-top:1em;">
+            <h2 id="current-month-interest-heading"><i class="fa-solid fa-calendar-day"></i> Current Month Interest</h2>
+            <!-- <p class="section-lead" style="margin-bottom:1em;">Summary of interest amounts for the current month grouped
+                by person. Use the Record Payment action to mark the month's interest as paid.</p> -->
+            <div class="month-panels"
+                style="display:flex;justify-content:space-between;gap:1rem;margin-bottom:1rem;align-items:center;">
+                <div id="prev-month-interest"
+                    style="flex:1;padding:0.8rem;border-radius:20px;background:#e4e4e4;cursor:pointer;text-align:center;">
+                    <div style="font-weight:700;color:#0f172a;">Previous Month</div>
+                    <div id="prev-month-amount" style="font-size:1.2rem;color:#0369a1;margin-top:0.3rem;">—</div>
+                    <div id="prev-month-unpaid-count" style="font-size:0.85rem;color:#b91c1c;margin-top:0.2rem;">—</div>
+                </div>
+                <div style="flex:2"></div>
+                <div id="next-month-interest"
+                    style="flex:1;padding:0.8rem;border-radius:20px;background:#e4e4e4;text-align:center;">
+                    <div style="font-weight:700;color:#0f172a;">Next Month</div>
+                    <div id="next-month-amount" style="font-size:1.2rem;color:#059669;margin-top:0.3rem;">—</div>
+                    <div id="next-month-note" style="font-size:0.85rem;color:#64748b;margin-top:0.2rem;">Estimated
+                        expected interest</div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="responsive-table" id="current-month-interest-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th class="sortable" data-key="name">Name</th>
+                            <th class="sortable" data-key="interest">Interest (₹)</th>
+                            <th class="sortable" data-key="status">Status</th>
+                            <th class="sortable" data-key="paidOn">Paid On</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- rows rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Record Payment Modal -->
+    <div id="record-payment-modal" class="modal" style="display:none;">
+        <div class="modal-panel">
+            <h3 id="modal-title">Record Payment</h3>
+            <label style="display:block;margin:0.6rem 0;">Interest Amount
+                <input type="number" id="payment-interest" step="0.01" min="0"
+                    style="display:block;margin-top:0.4rem;padding:0.5rem;border:1px solid var(--color-border);border-radius:4px;"
+                    placeholder="0.00">
+            </label>
+            <label style="display:block;margin:0.6rem 0;">Paid On
+                <input type="date" id="payment-date"
+                    style="display:block;margin-top:0.4rem;padding:0.5rem;border:1px solid var(--color-border);border-radius:4px;">
+            </label>
+            <div style="display:flex;gap:0.6rem;justify-content:space-between;align-items:center;margin-top:1.5rem;">
+                <button id="modal-undo" class="danger-btn" style="display:none;" title="Undo last recorded payment">
+                    <i class="fa-solid fa-undo"></i> Undo Payment
+                </button>
+                <div style="display:flex;gap:0.6rem;">
+                    <button id="modal-cancel" class="secondary-btn">Cancel</button>
+                    <button id="modal-save" class="primary-btn">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script defer src="scripts/sidebar-toggle.js"></script>
+    <script defer src="scripts/notification-system.js"></script>
+    <script defer src="scripts/utils.js"></script>
+    <script defer src="scripts/loansStore.js"></script>
+    <script defer src="scripts/loans-home.js"></script>
+    <script>
+        // Make H1 clickable to open landing home
+        (function () {
+            const h1 = document.getElementById('app-title');
+            if (h1) {
+                h1.addEventListener('click', function () { window.location.href = 'home.html'; });
+                h1.addEventListener('keydown', function (e) { if (e.key === 'Enter') window.location.href = 'home.html'; });
+                h1.style.cursor = 'pointer';
+            }
+        })();
+    </script>
+    <script defer src="scripts/supabase-config.js"></script>   
+    <script defer src="scripts/pageTracker.js"></script>
+</body>
+
+</html>
+
+

@@ -48,7 +48,7 @@ function generateInterestEventsForSaving(saving) {
     const maturity = saving.maturityDate;
     if (!maturity) return [];
 
-    if(saving.savingType === 'SCSS' && saving.interestType === 'Quarterly') {
+    if(saving.interestType === 'Quarterly') {
         const quarters = [
             { month: 0, day: 1 },   // Jan 1
             { month: 3, day: 1 },   // Apr 1

@@ -9,29 +9,43 @@ const refreshButton = document.querySelector("#refresh-table");
 // Config with localStorage overrides
 const AlertConfig = {
   get maturityDays() {
-    const v = Number(localStorage.getItem('maturity_alert_days'));
-    return Number.isFinite(v) && v > 0 ? v : 30;
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.maturity_alert_days !== undefined ? Number(s.maturity_alert_days) : Number(localStorage.getItem('maturity_alert_days'));
+    if (Number.isFinite(v)) {
+      // allow explicit 0 to disable maturity alerts
+      return v >= 0 ? v : 30;
+    }
+    return 30;
   },
   get interestDays() {
-    const v = Number(localStorage.getItem('interest_alert_days'));
-    return Number.isFinite(v) && v > 0 ? v : 30;
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.interest_alert_days !== undefined ? Number(s.interest_alert_days) : Number(localStorage.getItem('interest_alert_days'));
+    if (Number.isFinite(v)) {
+      // allow explicit 0 to disable interest alerts
+      return v >= 0 ? v : 30;
+    }
+    return 30;
   },
   get toastMs() {
-    const v = Number(localStorage.getItem('alert_toast_s'));
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.alert_toast_s !== undefined ? Number(s.alert_toast_s) : Number(localStorage.getItem('alert_toast_s'));
     const ms = Number.isFinite(v) && v > 0 ? v*1000 : NaN;
     return Number.isFinite(ms) ? ms : 8000;
   },
   get maxToasts() {
-    const v = Number(localStorage.getItem('alert_max'));
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.alert_max !== undefined ? Number(s.alert_max) : Number(localStorage.getItem('alert_max'));
     return Number.isFinite(v) && v > 0 ? Math.min(10, Math.floor(v)) : 6;
   },
   get enabled() {
-    const v = localStorage.getItem('alerts_enabled');
-    return v === null ? true : v === '1' || v === 'true';
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.alerts_enabled !== undefined ? s.alerts_enabled : localStorage.getItem('alerts_enabled');
+    return v === undefined || v === null ? true : (v === '1' || v === 'true' || v === true);
   },
   get scssQuarterly() {
-    const v = localStorage.getItem('scss_quarterly');
-    return v === null ? true : v === '1' || v === 'true';
+    const s = (window.Utils && typeof window.Utils.loadAppSettings === 'function') ? window.Utils.loadAppSettings() : {};
+    const v = s.scss_quarterly !== undefined ? s.scss_quarterly : localStorage.getItem('scss_quarterly');
+    return v === undefined || v === null ? true : (v === '1' || v === 'true' || v === true);
   }
 };
 
@@ -50,7 +64,14 @@ if (!notifyContainer) {
 }
 
 function showMaturityFlash() {
+  // Check if alerts are globally enabled and savings alerts are specifically enabled
   if (!AlertConfig.enabled) { notifyContainer.innerHTML=''; return; }
+  try {
+    const settingsRaw = localStorage.getItem('settings');
+    const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
+    if (settings.savings_alerts_enabled === false) { notifyContainer.innerHTML=''; return; }
+  } catch (e) { console.warn('Could not read settings', e); }
+
   const { getSavings } = window.SavingsStore;
   const savings = getSavings ? getSavings() : [];
   const now = new Date();
@@ -106,6 +127,14 @@ function showMaturityFlash() {
 
 showMaturityFlash();
 window.SavingsStore.listenToStorageChanges(showMaturityFlash);
+
+// Generate persistent notifications
+if (typeof NotificationSystem !== 'undefined') {
+  NotificationSystem.generateNotifications();
+  window.SavingsStore.listenToStorageChanges(() => {
+    NotificationSystem.generateNotifications();
+  });
+}
 
 function renderTable() {
     tableBody.innerHTML = "";
@@ -187,7 +216,10 @@ exportBtn && exportBtn.addEventListener('click', () => {
             toExport[key] = localStorage.getItem(key);
         }
     }
-    const blob = new Blob([JSON.stringify(toExport, null, 2)], {type: 'application/json'});
+    // Encode JSON for safer export
+    function b64EncodeUnicode(str) { return btoa(unescape(encodeURIComponent(str))); }
+    const encoded = 'ENCODED:' + b64EncodeUnicode(JSON.stringify(toExport, null, 2));
+    const blob = new Blob([encoded], {type: 'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -206,7 +238,12 @@ importInput && importInput.addEventListener('change', function(e) {
     const reader = new FileReader();
     reader.onload = function(evt) {
       try {
-        const data = JSON.parse(evt.target.result);
+        let raw = evt.target.result;
+        if (typeof raw === 'string' && raw.startsWith('ENCODED:')) {
+            function b64DecodeUnicode(str) { return decodeURIComponent(escape(atob(str))); }
+            raw = b64DecodeUnicode(raw.slice('ENCODED:'.length));
+        }
+        const data = JSON.parse(raw);
         // Confirm import since this overwrites existing data
         if (confirm('Importing will replace your current savings data. Continue?')) {
             // If there is a savings property, set via SavingsStore (preferred)

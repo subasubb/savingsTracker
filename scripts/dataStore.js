@@ -1,5 +1,14 @@
 ;(function(global){
-const STORAGE_KEY = "savings-tracker-data";
+// New canonical key for PO investment data. Migrate legacy key if present.
+const STORAGE_KEY = "po-investment";
+try {
+    const legacyKey = 'savings-tracker-data';
+    if (!localStorage.getItem(STORAGE_KEY) && localStorage.getItem(legacyKey)) {
+        // migrate legacy data to new key
+        localStorage.setItem(STORAGE_KEY, localStorage.getItem(legacyKey));
+        // keep legacy key for safety; do not remove automatically
+    }
+} catch (e) { console.warn('Storage migration check failed', e); }
 
 function generateId() {
     if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -135,6 +144,11 @@ function upsertMany(entries) {
     writeStore(entries);
 }
 
+function setAllSavings(entries) {
+    // Alias to upsertMany - replace entire savings array
+    writeStore(Array.isArray(entries) ? entries : []);
+}
+
 function getStats() {
     const savings = readStore();
     if (savings.length === 0) {
@@ -168,6 +182,57 @@ function listenToStorageChanges(callback) {
     });
 }
 
+/**
+ * Separate person names storage for Savings (PO Investment)
+ * Default: [Abi, Banumathi, Subash, Subbaian]
+ */
+const SAVINGS_PERSON_KEY = "savings_person_names";
+const DEFAULT_SAVINGS_PERSONS = ["Abi", "Banumathi", "Subash", "Subbaian"];
+
+function getSavingsPersonNames() {
+    try {
+        const stored = localStorage.getItem(SAVINGS_PERSON_KEY);
+        if (stored) {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                return parsed;
+            }
+        }
+        // Initialize with defaults if empty or missing
+        localStorage.setItem(SAVINGS_PERSON_KEY, JSON.stringify(DEFAULT_SAVINGS_PERSONS));
+        return DEFAULT_SAVINGS_PERSONS;
+    } catch (e) {
+        console.warn("Error reading savings person names:", e);
+        return DEFAULT_SAVINGS_PERSONS;
+    }
+}
+
+function addSavingsPersonName(name) {
+    if (!name || !String(name).trim()) return;
+    const persons = getSavingsPersonNames();
+    const trimmed = String(name).trim();
+    if (!persons.includes(trimmed)) {
+        persons.push(trimmed);
+        persons.sort((a, b) => a.localeCompare(b));
+        try {
+            localStorage.setItem(SAVINGS_PERSON_KEY, JSON.stringify(persons));
+        } catch (e) {
+            console.warn("Error saving person names:", e);
+        }
+    }
+}
+
+function removeSavingsPersonName(name) {
+    if (!name) return;
+    const persons = getSavingsPersonNames();
+    const filtered = persons.filter(p => p !== String(name).trim());
+    try {
+        localStorage.setItem(SAVINGS_PERSON_KEY, JSON.stringify(filtered));
+    } catch (e) {
+        console.warn("Error updating person names:", e);
+    }
+}
+
 const SavingsStore = {
     getSavings,
     getSavingById,
@@ -179,8 +244,12 @@ const SavingsStore = {
     deleteSaving,
     clearSavings,
     upsertMany,
+    setAllSavings,
     getStats,
     listenToStorageChanges,
+    getSavingsPersonNames,
+    addSavingsPersonName,
+    removeSavingsPersonName,
 };
 global.SavingsStore = SavingsStore;
 })(window);

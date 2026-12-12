@@ -4,21 +4,47 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Export • Savings Tracker</title>
+    <title>Export • FinTracker</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <script src="scripts/sidebar-toggle.js"></script>
 </head>
-<body>
+<body class="with-sidebar">
+    <div class="app-sidebar" aria-hidden="false">
+        <a href="index.html" class="sidebar-link active" data-tooltip="PO Investment">
+            <i class="fa-solid fa-piggy-bank"></i>
+            <span class="sidebar-label">PO Investment</span>
+        </a>
+        <a href="loans-home.html" class="sidebar-link" data-tooltip="Private Loans">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <span class="sidebar-label">Private Loans</span>
+        </a>
+        <a href="sync-portal.html" class="sidebar-link" data-tooltip="Sync">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="sidebar-label">Sync</span>
+        </a>
+        <a href="report.html" class="sidebar-link" data-tooltip="Report">
+            <i class="fa-solid fa-chart-bar"></i>
+            <span class="sidebar-label">Report</span>
+        </a>
+        <a href="stats.html" class="sidebar-link" data-tooltip="Statistics">
+            <i class="fa-solid fa-chart-line"></i>
+            <span class="sidebar-label">Statistics</span>
+        </a>
+        <a href="settings.html" class="sidebar-link" data-tooltip="Settings">
+            <i class="fa-solid fa-gear"></i>
+            <span class="sidebar-label">Settings</span>
+        </a>
+    </div>
+
     <header class="site-header">
-        <h1>Savings Tracker</h1>
+        <h1 id="app-title" style="cursor:pointer;"><i class="fa-solid fa-chart-line"></i> FinTracker</h1>
         <nav class="site-nav">
             <a href="index.html"><i class="fa-solid fa-home"></i> Home</a>
             <a href="manage.html"><i class="fa-solid fa-cog"></i> Manage</a>
             <a href="details.html"><i class="fa-solid fa-table-list"></i> Savings Summary</a>
             <a href="tax.html"><i class="fa-solid fa-calculator"></i> Tax Calculator</a>
-            <a href="export.html" aria-current="page"><i class="fa-solid fa-file-export"></i> Export</a>
-            <a href="sync.html"><i class="fa-solid fa-arrows-rotate"></i> Sync Data</a>
-            <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+            
         </nav>
     </header>
 
@@ -59,9 +85,30 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-ojaC4Sh6X1s874h1LxU1HxTDUAV81B1nDRCxt8ia5iWq+de2uTz1wkUJr99Ee9qi" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" integrity="sha384-I8wh28ykVfoWz2DYkwa04dEYglvWAP5AIMTsx2K1UnZmRobUHnxxwlHG2BT5elJ2" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.1/dist/jspdf.plugin.autotable.min.js" integrity="sha384-jk7ji5P7aqWjPN4x2KdLvhL79As7QFo/jsddc7Z/8GqNono7MOOiVYhvF+r+qhcG" crossorigin="anonymous"></script>
+    <script src="scripts/sidebar-toggle.js"></script>
     <script src="scripts/utils.js"></script>
     <script src="scripts/dataStore.js"></script>
     <script src="scripts/export.js"></script>
+
+    <script>
+    (function(){
+        const h1 = document.getElementById('app-title');
+        if (h1) {
+            h1.addEventListener('click', function(){
+                window.location.href = 'home.html';
+            });
+            h1.addEventListener('keypress', function(e){
+                if (e.key === 'Enter') window.location.href = 'home.html';
+            });
+            h1.setAttribute('tabindex', '0');
+        }
+    })();
+    </script>
+    <script defer src="scripts/supabase-config.js"></script>
+    <script defer src="scripts/pageTracker.js"></script>
 </body>
 </html>
+
+
+
 
